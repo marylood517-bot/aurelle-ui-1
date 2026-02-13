@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AURELLE — Женская одежда</title>
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Fonts (premium) -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Playfair+Display:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root{
+      --bg: 244 240 232;
+      --fg: 30 27 24;
+      --muted: 120 112 104;
+      --line: 215 208 198;
+      --accent: 196 170 120;
+    }
+    html, body { height: 100%; }
+    body{
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: rgb(var(--fg));
+      background: rgb(var(--bg));
+    }
+    .serif { font-family: "Playfair Display", serif; }
+    .glass { background: rgba(255,255,255,.35); backdrop-filter: blur(10px); }
+    .ring-accent:focus { outline: none; box-shadow: 0 0 0 3px rgba(196,170,120,.25); }
+    body.lock-scroll{ overflow: hidden; }
+
+    #cartOverlay{
+      z-index: 48;
+      transition: opacity 320ms cubic-bezier(0.16,1,0.3,1);
+    }
+    #cartOverlay.is-open{
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #miniCart{
+      z-index: 50;
+      transition: transform 320ms cubic-bezier(0.16,1,0.3,1);
+    }
+    #miniCart.is-open{
+      transform: translateX(0);
+    }
+
+    .page{
+      opacity: 0;
+      transform: translateY(8px) scale(0.995);
+      filter: blur(6px);
+      transition:
+        opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform, filter;
+    }
+    .page--active{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+    .page--enter{
+      opacity: 0;
+      transform: translateY(8px) scale(0.995);
+      filter: blur(6px);
+    }
+    .page--leave{
+      opacity: 0;
+      transform: translateY(6px) scale(0.997);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .cardFX{
+      position: relative;
+      overflow: hidden;
+      will-change: transform, box-shadow, border-color;
+      transition:
+        transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cardFX::before{
+      content: "";
+      position: absolute;
+      inset: -40% auto -40% -130%;
+      width: 48%;
+      pointer-events: none;
+      background: linear-gradient(
+        100deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,.22) 45%,
+        rgba(255,255,255,0) 100%
+      );
+      transform: translateX(0) skewX(-18deg);
+      transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2;
+    }
+    .cardFX:hover,
+    .cardFX:focus-visible{
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 14px 30px -20px rgba(18,18,18,.35);
+      border-color: rgba(var(--accent), .55);
+    }
+    .cardFX:hover::before,
+    .cardFX:focus-visible::before{
+      transform: translateX(470%) skewX(-18deg);
+    }
+    .cardFX:focus-visible{
+      outline: none;
+      box-shadow:
+        0 0 0 3px rgba(196,170,120,.25),
+        0 14px 30px -20px rgba(18,18,18,.35);
+    }
+
+    .flightClone{
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      object-fit: cover;
+      border: 1px solid rgb(var(--line));
+      box-shadow: 0 24px 48px -28px rgba(18,18,18,.35);
+      transition:
+        left 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        top 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        width 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        height 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 480ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .flyItem{
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      object-fit: cover;
+      border: 1px solid rgb(var(--line));
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.12);
+      will-change: transform, opacity;
+      transition: transform 480ms cubic-bezier(0.16,1,0.3,1),
+                  opacity 480ms cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .filterChip{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: 2rem;
+      padding: .45rem .8rem;
+      border-radius: 9999px;
+      border: 1px solid rgb(var(--line));
+      font-size: .8rem;
+      color: rgb(var(--muted));
+      background: rgba(255,255,255,.2);
+      transition:
+        color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .filterChip:hover{
+      color: rgb(var(--fg));
+      background: rgba(255,255,255,.4);
+    }
+    .filterChip:focus-visible{
+      outline: none;
+      color: rgb(var(--fg));
+      background: rgba(255,255,255,.45);
+      box-shadow: 0 0 0 3px rgba(196,170,120,.2);
+    }
+    .filterChip.is-active{
+      color: rgb(var(--fg));
+      background: rgba(18,18,18,.06);
+      border-color: rgba(var(--accent), .7);
+    }
+    .filterChip[data-summary-remove="true"]{
+      padding-right: .6rem;
+    }
+    .filterChip .chipX{
+      line-height: 1;
+      font-size: .95rem;
+      opacity: .75;
+    }
+    .rangeUI{
+      accent-color: rgb(var(--fg));
+    }
+    .catalogUiHint{
+      transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      body{
+        animation: none;
+      }
+      .page{
+        transition: none !important;
+        transform: none !important;
+        filter: none !important;
+      }
+      .page--enter,
+      .page--leave,
+      .page--active{
+        transform: none !important;
+        filter: none !important;
+      }
+      .cardFX,
+      .cardFX::before,
+      .flightClone,
+      .flyItem{
+        transition: none !important;
+        animation: none !important;
+      }
+      .filterChip,
+      .catalogUiHint{
+        transition: none !important;
+      }
+      .cardFX:hover,
+      .cardFX:focus-visible{
+        transform: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce){
+      #miniCart{ transition: none !important; }
+      #cartOverlay{ transition: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .flyItem{ transition: none !important; }
+    }
+
+    #bgLayer{
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(135deg, #f6f3ed 0%, #efe7dc 35%, #f2efe8 70%, #f6f3ed 100%);
+      background-size: 220% 220%;
+      animation: bgMove 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgMove{
+      0%{ background-position: 0% 40%; }
+      100%{ background-position: 100% 60%; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      #bgLayer{ animation: none; }
+    }
+
+    #bgDebug{
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 9999;
+      font: 12px/1.2 Inter, system-ui, sans-serif;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgb(var(--line));
+      background: rgba(255,255,255,.45);
+      color: rgb(var(--muted));
+      backdrop-filter: blur(6px);
+    }
+
+    /* Header grid - stable layout */
+    .headerRow{
+      display:grid;
+      grid-template-columns: auto 1fr auto;
+      align-items:center;
+      gap:18px;
+    }
+
+    /* Central nav - one line, centered, no wraps */
+    .headerNav{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:18px;
+      min-width:0;
+      white-space:nowrap;
+    }
+
+    /* Desktop squeeze before mobile breakpoint */
+    @media (max-width: 1100px){
+      .headerNav{ gap:14px; }
+      .navLink{ letter-spacing:0.06em; }
+    }
+    @media (max-width: 980px){
+      .headerNav{ gap:12px; }
+      .navLink{ letter-spacing:0.04em; }
+    }
+
+    /* Links - strictly one line */
+    .navLink{
+      white-space:nowrap;
+      font-size:12px;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color: rgb(var(--muted));
+      line-height:1;
+      padding:10px 4px;
+      position:relative;
+      transition: color 180ms cubic-bezier(.16,1,.3,1), opacity 180ms cubic-bezier(.16,1,.3,1);
+    }
+    .navLink:hover{ color: rgb(var(--fg)); opacity:0.95; }
+    .navLink::after{
+      content:"";
+      position:absolute;
+      left:4px; right:4px; bottom:6px;
+      height:1px;
+      background: rgb(var(--fg));
+      opacity:0;
+      transform: scaleX(0.7);
+      transform-origin:center;
+      transition: opacity 200ms cubic-bezier(.16,1,.3,1), transform 240ms cubic-bezier(.16,1,.3,1);
+    }
+    .navLink:hover::after{ opacity:0.35; transform: scaleX(1); }
+
+    /* Utility buttons - aligned row */
+    .headerUtil{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-shrink:0;
+      white-space:nowrap;
+    }
+    .utilBtn{
+      height:38px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:0 14px;
+      border-radius:14px;
+      border:1px solid rgb(var(--line));
+      background: rgba(255,255,255,0.30);
+      transition: background 180ms cubic-bezier(.16,1,.3,1), transform 180ms cubic-bezier(.16,1,.3,1);
+    }
+    .utilBtn:hover{ background: rgba(0,0,0,0.04); transform: translateY(-1px); }
+    .utilBtn:active{ transform: translateY(0); }
+
+    /* Brand - smooth fade + tracking */
+    .brandMark{
+      display:inline-block;
+      text-transform:uppercase;
+      letter-spacing:0.34em;
+      line-height:1;
+      opacity:0;
+      transform: translateY(0);
+      animation: brandFade 600ms cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes brandFade{
+      0%{ opacity:0; letter-spacing:0.46em; }
+      100%{ opacity:1; letter-spacing:0.34em; }
+    }
+
+    /* Remove old shine */
+    .brandMark::after{ content:none !important; }
+
+    @media (prefers-reduced-motion: reduce){
+      .brandMark{ animation:none; opacity:1; }
+      .navLink, .navLink::after, .utilBtn, .pagerBtn{ transition:none !important; }
+    }
+
+    .sizeBtn{
+      transition: background 180ms cubic-bezier(0.16,1,0.3,1), border-color 180ms cubic-bezier(0.16,1,0.3,1), transform 180ms cubic-bezier(0.16,1,0.3,1);
+    }
+    .sizeBtn.is-active{
+      background: rgba(18,18,18,.08);
+      border-color: rgb(var(--fg));
+      color: rgb(var(--fg));
+    }
+    .sizeBtn:hover{ transform: translateY(-1px); }
+    .thumbBtn{
+      transition: border-color 180ms cubic-bezier(0.16,1,0.3,1), background 180ms cubic-bezier(0.16,1,0.3,1), transform 180ms cubic-bezier(0.16,1,0.3,1);
+    }
+    .thumbBtn.is-active{
+      border-color: rgb(var(--fg));
+      background: rgba(18,18,18,.06);
+    }
+    .thumbBtn:hover{ transform: translateY(-1px); }
+    .savedPulse{
+      animation: savedPulse 420ms cubic-bezier(0.16,1,0.3,1) 1;
+    }
+    @keyframes savedPulse{
+      0%{ transform: scale(1); opacity:1; }
+      50%{ transform: scale(1.04); opacity:.86; }
+      100%{ transform: scale(1); opacity:1; }
+    }
+    #lightboxOverlay.is-open{ opacity:1; pointer-events:auto; }
+    #lightbox.is-open{ opacity:1; pointer-events:auto; }
+
+    @media (prefers-reduced-motion: reduce){
+      .sizeBtn, .thumbBtn, #lightboxOverlay, #lightbox{ transition: none !important; }
+      .savedPulse{ animation:none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+<div aria-hidden="true" id="bgLayer"></div>
+<!-- Header -->
+<header class="sticky top-0 z-40 bg-[rgb(var(--bg))]/80 backdrop-blur border-b border-[rgb(var(--line))]">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="headerRow py-5">
+<a class="text-sm font-semibold tracking-[0.35em]" href="#home">AURELLE</a>
+<nav class="headerNav hidden md:flex text-sm text-[rgb(var(--muted))]">
+<a class="navLink hover:text-[rgb(var(--fg))] transition" href="#catalog">Каталог</a>
+<a class="navLink hover:text-[rgb(var(--fg))] transition" href="#lookbook">Книга образов</a>
+<a class="navLink hover:text-[rgb(var(--fg))] transition" href="#blog">Журнал</a>
+<a class="navLink hover:text-[rgb(var(--fg))] transition" href="#collection">Коллекция</a>
+<a class="navLink hover:text-[rgb(var(--fg))] transition" href="#about">О бренде</a>
+<a class="navLink hover:text-[rgb(var(--fg))] transition" href="#contacts">Контакты</a>
+</nav>
+<div class="headerUtil">
+<a class="utilBtn hidden sm:inline-flex text-sm tracking-wide" href="#account">Кабинет</a>
+<a class="utilBtn relative inline-flex text-sm" href="#favorites" id="favBtn">Избранное</a>
+<a class="utilBtn relative inline-flex text-sm" href="#cart" id="cartBtn">Корзина</a>
+<button class="md:hidden rounded-xl border border-[rgb(var(--line))] px-3 py-2 text-sm" id="menuBtn">Меню</button>
+</div>
+</div>
+<!-- Mobile nav -->
+<div class="hidden md:hidden pb-4" id="mnav">
+<div class="grid gap-2 text-sm">
+<a class="py-2" href="#catalog">Каталог</a>
+<a class="py-2" href="#collection">Коллекция</a>
+<a class="py-2" href="#favorites">Избранное</a>
+<a class="py-2" href="#cart">Корзина</a>
+<a class="py-2" href="#lookbook">Книга образов</a>
+<a class="py-2" href="#blog">Журнал</a>
+<a class="py-2" href="#account">Кабинет</a>
+<a class="py-2" href="#about">О бренде</a>
+<a class="py-2" href="#contacts">Контакты</a>
+</div>
+</div>
+</div>
+</header>
+<main class="pb-16">
+<!-- HOME -->
+<section class="hidden" data-page="home">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 sm:py-20 grid gap-10 lg:grid-cols-2 items-end">
+<div class="space-y-6">
+<div class="text-xs tracking-[0.35em] uppercase text-[rgb(var(--muted))]">ЖЕНСКАЯ ОДЕЖДА • ПРЕМИУМ</div>
+<h1 class="serif text-4xl sm:text-5xl font-medium tracking-tight">Тихий люкс в ритме города</h1>
+<p class="text-sm sm:text-base text-[rgb(var(--muted))] max-w-xl">Чистые линии, идеальная посадка и тактильные ткани — для тех, кто выбирает качество без лишнего шума.</p>
+<div class="flex flex-wrap gap-3">
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition" href="#catalog">Смотреть коллекцию</a>
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" href="#lookbook">Подобрать образ</a>
+</div>
+</div>
+<div class="rounded-3xl border border-[rgb(var(--line))] overflow-hidden">
+<img alt="Hero" class="w-full h-full object-cover aspect-[4/3]" src="images/hero.png"/>
+</div>
+</div>
+</div>
+<div class="border-t border-[rgb(var(--line))]"></div>
+<!-- New collection -->
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Новая коллекция</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Ключевые вещи сезона</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Сдержанная палитра, архитектурные силуэты и ткани, которые красиво живут в движении.</p>
+</div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<div class="relative">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-1.png"/>
+<span class="absolute left-4 top-4 inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))] bg-white/40">New</span>
+</div>
+<div class="p-4 space-y-1">
+<div class="text-sm font-medium group-hover:opacity-80 transition"> Silhouette</div>
+<div class="text-sm text-[rgb(var(--muted))]">19 900 ₽</div>
+</div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<div class="relative">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-2.png"/>
+<span class="absolute left-4 top-4 inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))] bg-white/40">Best</span>
+</div>
+<div class="p-4 space-y-1">
+<div class="text-sm font-medium group-hover:opacity-80 transition"> Contour</div>
+<div class="text-sm text-[rgb(var(--muted))]">39 900 ₽</div>
+</div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<div class="relative">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-3.png"/>
+<span class="absolute left-4 top-4 inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))] bg-white/40">Capsule</span>
+</div>
+<div class="p-4 space-y-1">
+<div class="text-sm font-medium group-hover:opacity-80 transition"> Soft Tailoring</div>
+<div class="text-sm text-[rgb(var(--muted))]">29 900 ₽</div>
+</div>
+</a>
+</div>
+<div>
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" href="#catalog">Каталог</a>
+</div>
+</div>
+</div>
+<div class="border-t border-[rgb(var(--line))]"></div>
+<!-- Blog preview (HOME) -->
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Журнал</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Истории, уход, вдохновение</h2>
+</div>
+<div class="grid gap-5 lg:grid-cols-3">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-date="12 янв 2026" data-img="images/blog-1.png" data-lead="Простые привычки, которые сохраняют форму, цвет и фактуру надолго." data-post-id="care" data-post-link="true" data-tag="Уход" data-title="Как ухаживать за шерстью и шёлком" href="#post">
+<img alt="" class="w-full object-cover aspect-[16/9]" src="images/blog-1.png"/>
+<div class="p-5 space-y-3">
+<div class="flex items-center justify-between gap-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Уход</span>
+<span class="text-xs text-[rgb(var(--muted))]">12 2026</span>
+</div>
+<div class="text-base font-medium group-hover:opacity-80 transition">Как ухаживать за шерстью и шёлком</div>
+<div class="text-sm text-[rgb(var(--muted))]">Простые привычки, которые сохраняют форму, цвет и фактуру надолго.</div>
+</div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-date="19 мар 2026" data-img="images/blog-2.png" data-lead="Минимум вещей — максимум сочетаний. Готовые формулы." data-post-id="capsule" data-post-link="true" data-tag="Капсула" data-title="Капсула на неделю: 12 образов из 6 вещей" href="#post">
+<img alt="" class="w-full object-cover aspect-[16/9]" src="images/blog-2.png"/>
+<div class="p-5 space-y-3">
+<div class="flex items-center justify-between gap-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Капсула</span>
+<span class="text-xs text-[rgb(var(--muted))]">28 2025</span>
+</div>
+<div class="text-base font-medium group-hover:opacity-80 transition">Капсула на неделю: 12 образов из 6 вещей</div>
+<div class="text-sm text-[rgb(var(--muted))]">Минимум вещей — максимум сочетаний. Готовые формулы.</div>
+</div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-date="03 фев 2026" data-img="images/blog-3.png" data-lead="Правила, которые делают образ дорогим без логотипов." data-post-id="quietlux" data-post-link="true" data-tag="Стиль" data-title="Тихий люкс: что это и как носить" href="#post">
+<img alt="" class="w-full object-cover aspect-[16/9]" src="images/blog-3.png"/>
+<div class="p-5 space-y-3">
+<div class="flex items-center justify-between gap-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Стиль</span>
+<span class="text-xs text-[rgb(var(--muted))]">10 2025</span>
+</div>
+<div class="text-base font-medium group-hover:opacity-80 transition">Тихий люкс: что это и как носить</div>
+<div class="text-sm text-[rgb(var(--muted))]">Правила, которые делают образ дорогим без логотипов.</div>
+</div>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- COLLECTION -->
+<section class="hidden" data-page="collection">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 sm:py-16 space-y-12">
+<div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] items-center">
+<div class="space-y-5">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]"> </span>
+<h1 class="serif text-3xl sm:text-5xl font-medium tracking-tight">Capsule "Contour Season"</h1>
+<p class="max-w-xl text-sm sm:text-base text-[rgb(var(--muted))]">
+ quiet luxury: чистые линии, идеальная посадка и тактильные ткани — для тех, кто выбирает качество без лишнего шума.</p>
+<div class="flex flex-wrap gap-3">
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition" href="#catalog">Каталог</a>
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" href="#lookbook">Книга образов</a>
+</div>
+</div>
+<div class="rounded-3xl border border-[rgb(var(--line))] overflow-hidden">
+<img alt=" " class="w-full h-full object-cover aspect-[4/5] sm:aspect-[4/3]" src="images/hero.png"/>
+</div>
+</div>
+<div class="space-y-10">
+<section class="space-y-4">
+<div class="space-y-2">
+<h2 class="serif text-2xl font-medium tracking-tight">Ключевые вещи сезона</h2>
+<p class="text-sm text-[rgb(var(--muted))]">Сдержанная палитра, архитектурные силуэты и ткани, которые красиво живут в движении.</p>
+</div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="contour" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-2.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Contour</div><div class="text-sm text-[rgb(var(--muted))]">39 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="soft" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-3.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Soft Tailoring</div><div class="text-sm text-[rgb(var(--muted))]">29 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="straight" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-5.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Straight Line</div><div class="text-sm text-[rgb(var(--muted))]">14 900 ₽</div></div>
+</a>
+</div>
+</section>
+<section class="space-y-4">
+<div class="space-y-2">
+<h2 class="serif text-2xl font-medium tracking-tight">Новая капсула</h2>
+<p class="text-sm text-[rgb(var(--muted))]">Минимум вещей — максимум сочетаний. Лёгкие формулы для будней и вечера.</p>
+</div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="silhouette" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-1.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Silhouette</div><div class="text-sm text-[rgb(var(--muted))]">19 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="lustre" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-4.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Lustre</div><div class="text-sm text-[rgb(var(--muted))]">9 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="cleancut" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-6.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Clean Cut</div><div class="text-sm text-[rgb(var(--muted))]">12 900 ₽</div></div>
+</a>
+</div>
+</section>
+<section class="space-y-4">
+<div class="space-y-2">
+<h2 class="serif text-2xl font-medium tracking-tight">Базовый гардероб</h2>
+<p class="text-sm text-[rgb(var(--muted))]">Те самые вещи, которые выручат всегда: посадка, ткань и идеальный крой.</p>
+</div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="straight" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-5.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Straight Line</div><div class="text-sm text-[rgb(var(--muted))]">14 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="cleancut" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-6.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Clean Cut</div><div class="text-sm text-[rgb(var(--muted))]">12 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="soft" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-3.png"/>
+<div class="p-4 space-y-1"><div class="text-sm font-medium"> Soft Tailoring</div><div class="text-sm text-[rgb(var(--muted))]">29 900 ₽</div></div>
+</a>
+</div>
+</section>
+</div>
+<section class="space-y-4">
+<h2 class="serif text-2xl font-medium tracking-tight">Ткани и отделка</h2>
+<div class="grid gap-4 md:grid-cols-3">
+<article class="rounded-2xl border border-[rgb(var(--line))] glass p-5 space-y-2">
+<h3 class="text-sm font-medium">Шерсть &amp; кашемир</h3>
+<p class="text-sm text-[rgb(var(--muted))]">Держат форму, мягко согревают и выглядят благородно в любой капсуле.</p>
+</article>
+<article class="rounded-2xl border border-[rgb(var(--line))] glass p-5 space-y-2">
+<h3 class="text-sm font-medium">Шёлк</h3>
+<p class="text-sm text-[rgb(var(--muted))]">Лёгкий блеск и пластика: идеален для топов, под жакет и вечерних образов.</p>
+</article>
+<article class="rounded-2xl border border-[rgb(var(--line))] glass p-5 space-y-2">
+<h3 class="text-sm font-medium">Хлопок</h3>
+<p class="text-sm text-[rgb(var(--muted))]">Дышащая основа: рубашки, футболки и базовые слои на каждый день.</p>
+</article>
+</div>
+</section>
+<section class="rounded-3xl border border-[rgb(var(--line))] glass p-6 sm:p-8 space-y-5">
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Коллекция сезона</h2>
+<p class="text-sm sm:text-base text-[rgb(var(--muted))] max-w-2xl">
+Сдержанная палитра, архитектурные силуэты и ткани, которые красиво живут в движении.
+</p>
+<div class="flex flex-wrap gap-3">
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition" href="#catalog">Каталог</a>
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" href="#account">Кабинет</a>
+</div>
+</section>
+</div>
+</div>
+</section>
+<!-- CATALOG -->
+<section class="hidden" data-page="catalog">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Каталог</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Коллекция</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Фильтры и сортировка — визуальные (без логики).</p>
+</div>
+<div class="grid gap-6 lg:grid-cols-[280px_1fr]">
+<aside class="rounded-2xl border border-[rgb(var(--line))] glass p-5 space-y-5">
+<div class="flex items-center justify-between gap-3">
+<div class="text-sm font-medium">Разделы</div>
+<button class="rounded-xl border border-[rgb(var(--line))] px-3 py-1.5 text-xs text-[rgb(var(--muted))] hover:bg-black/[0.04] transition" id="filterReset" type="button">Сбросить</button>
+</div>
+<div class="space-y-2">
+<div class="text-xs uppercase tracking-widest text-[rgb(var(--muted))]">Выбрано</div>
+<div class="flex flex-wrap gap-2" id="filterSummary">
+<span class="text-xs text-[rgb(var(--muted))]">Пока ничего не выбрано</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="text-xs uppercase tracking-widest text-[rgb(var(--muted))]">Размер</div>
+<div class="flex flex-wrap gap-2" data-filter-group="sizes">
+<button aria-pressed="false" class="filterChip" data-filter-type="sizes" data-filter-value="XS" type="button">XS</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="sizes" data-filter-value="S" type="button">S</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="sizes" data-filter-value="M" type="button">M</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="sizes" data-filter-value="L" type="button">L</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="text-xs uppercase tracking-widest text-[rgb(var(--muted))]">Цвет</div>
+<div class="flex flex-wrap gap-2" data-filter-group="colors">
+<button aria-pressed="false" class="filterChip" data-filter-type="colors" data-filter-value="Чёрный" type="button">Чёрный</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="colors" data-filter-value="Молочный" type="button">Молочный</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="colors" data-filter-value="Песочный" type="button">Песочный</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="text-xs uppercase tracking-widest text-[rgb(var(--muted))]">Ткань</div>
+<div class="flex flex-wrap gap-2" data-filter-group="fabrics">
+<button aria-pressed="false" class="filterChip" data-filter-type="fabrics" data-filter-value="Шерсть" type="button">Шерсть</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="fabrics" data-filter-value="Шёлк" type="button">Шёлк</button>
+<button aria-pressed="false" class="filterChip" data-filter-type="fabrics" data-filter-value="Хлопок" type="button">Хлопок</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="text-xs uppercase tracking-widest text-[rgb(var(--muted))]">Цена</div>
+<div class="text-sm" id="priceLabel">0–50 000 ₽</div>
+<div class="grid gap-2">
+<label class="grid gap-1">
+<span class="text-xs text-[rgb(var(--muted))]">От: <span id="priceMinVal">0</span> ₽</span>
+<input class="rangeUI w-full" id="priceMin" max="50000" min="0" step="1000" type="range" value="0"/>
+</label>
+<label class="grid gap-1">
+<span class="text-xs text-[rgb(var(--muted))]">До: <span id="priceMaxVal">50000</span> ₽</span>
+<input class="rangeUI w-full" id="priceMax" max="50000" min="0" step="1000" type="range" value="50000"/>
+</label>
+</div>
+</div>
+<div class="text-xs text-[rgb(var(--muted))]">* : .</div>
+</aside>
+<section class="space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="text-sm text-[rgb(var(--muted))]" id="catalogFoundLine">Найдено: 12</div>
+<div class="catalogUiHint hidden text-xs uppercase tracking-widest text-[rgb(var(--muted))]" id="catalogFilterActive"> </div>
+<div class="text-sm text-[rgb(var(--muted))]">Сортировка: Популярное</div>
+</div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" id="catalogGrid"></div>
+<div class="pt-8 flex items-center justify-center" id="catalogPager"></div>
+</section>
+</div>
+</div>
+</div>
+</section>
+<!-- PRODUCT -->
+<section class="hidden" data-page="product" id="product">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-10">
+<div class="grid gap-8 lg:grid-cols-2">
+<div class="grid gap-4">
+<div class="rounded-3xl border border-[rgb(var(--line))] overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[3/4] cursor-zoom-in" id="productMainImg" src="images/product-1.png"/>
+</div>
+<div class="grid grid-cols-3 gap-4" id="productThumbs">
+<button aria-label="Фото 1" class="thumbBtn rounded-2xl border border-[rgb(var(--line))] overflow-hidden" data-gallery-index="0" data-gallery-thumb="" type="button">
+<img alt="" class="w-full h-full object-cover aspect-square" src="images/product-1.png"/>
+</button>
+<button aria-label="Фото 2" class="thumbBtn rounded-2xl border border-[rgb(var(--line))] overflow-hidden" data-gallery-index="1" data-gallery-thumb="" type="button">
+<img alt="" class="w-full h-full object-cover aspect-square" src="images/product-2.png"/>
+</button>
+<button aria-label="Фото 3" class="thumbBtn rounded-2xl border border-[rgb(var(--line))] overflow-hidden" data-gallery-index="2" data-gallery-thumb="" type="button">
+<img alt="" class="w-full h-full object-cover aspect-square" src="images/product-3.png"/>
+</button>
+</div>
+</div>
+<div class="space-y-5">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">New</span>
+<h1 class="serif text-3xl font-medium tracking-tight" id="productTitle"> Silhouette</h1>
+<div class="text-lg text-[rgb(var(--muted))]" id="productPrice">19 900 ₽</div>
+<div class="space-y-3">
+<div class="text-xs uppercase tracking-widest text-[rgb(var(--muted))]"></div>
+<div class="flex flex-wrap gap-2 items-center">
+<button aria-pressed="false" class="sizeBtn rounded-xl border border-[rgb(var(--line))] px-4 py-2 text-sm hover:bg-black/[0.04]" data-size-btn="XS" type="button">XS</button>
+<button aria-pressed="false" class="sizeBtn rounded-xl border border-[rgb(var(--line))] px-4 py-2 text-sm hover:bg-black/[0.04]" data-size-btn="S" type="button">S</button>
+<button aria-pressed="true" class="sizeBtn rounded-xl border border-[rgb(var(--line))] px-4 py-2 text-sm hover:bg-black/[0.04] is-active" data-size-btn="M" type="button">M</button>
+<button aria-pressed="false" class="sizeBtn rounded-xl border border-[rgb(var(--line))] px-4 py-2 text-sm hover:bg-black/[0.04]" data-size-btn="L" type="button">L</button>
+</div>
+</div>
+<div class="flex gap-3 pt-2">
+<button class="w-full inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition" id="addToCartBtn">Добавить в корзину</button>
+<button class="w-full inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" id="favToggleBtn">В избранное</button>
+</div>
+<div class="mt-3 text-sm text-[rgb(var(--muted))] hidden" id="productNotice"></div>
+<div class="rounded-2xl border border-[rgb(var(--line))] glass divide-y divide-[rgb(var(--line))] overflow-hidden">
+<details class="p-0" open="">
+<summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between">
+<span class="text-sm font-medium">Описание</span><span class="text-[rgb(var(--muted))]">+</span>
+</summary>
+<div class="px-5 pb-5 text-sm text-[rgb(var(--muted))]">
+<div class="text-sm text-[rgb(var(--muted))] leading-relaxed" id="productDesc">Лаконичное платье миди с выверенной линией талии. Плотная, но пластичная ткань держит форму и мягко движется в шаге. Идеально для города — в паре с жакетом или пальто.</div>
+</div>
+</details>
+<details class="p-0">
+<summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between">
+<span class="text-sm font-medium">Состав и уход</span><span class="text-[rgb(var(--muted))]">+</span>
+</summary>
+<div class="px-5 pb-5 text-sm text-[rgb(var(--muted))]">
+<div class="text-sm text-[rgb(var(--muted))] leading-relaxed" id="productCare">Состав: 62% вискоза, 33% полиэстер, 5% эластан.<br/>Уход: деликатная химчистка или ручная стирка при 30°C, не отбеливать, сушить на плоскости, гладить с изнанки на низкой температуре.</div>
+</div>
+</details>
+</div>
+</div>
+</div>
+<div class="space-y-6">
+<h2 class="serif text-xl font-medium">Смотрите также</h2>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-3.png"/>
+<div class="p-4"><div class="text-sm font-medium"> Lustre</div><div class="text-sm text-[rgb(var(--muted))]">9 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-4.png"/>
+<div class="p-4"><div class="text-sm font-medium"> Straight Line</div><div class="text-sm text-[rgb(var(--muted))]">14 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-5.png"/>
+<div class="p-4"><div class="text-sm font-medium"> Soft Tailoring</div><div class="text-sm text-[rgb(var(--muted))]">29 900 ₽</div></div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" href="#product">
+<img alt="" class="w-full object-cover aspect-[3/4]" src="images/product-6.png"/>
+<div class="p-4"><div class="text-sm font-medium"> Contour</div><div class="text-sm text-[rgb(var(--muted))]">39 900 ₽</div></div>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- LOOKBOOK -->
+<section class="hidden" data-page="lookbook">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Книга образов</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Соберите образ</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Выберите настроение и соберите готовый образ: от офисной классики до минимализма выходного дня.</p>
+</div>
+<div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+<div class="rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[4/5]" src="images/look-1.png"/>
+<div class="p-5">
+<div class="text-sm font-medium">Monochrome Evening</div>
+<div class="text-sm text-[rgb(var(--muted))]">Чёрный • Вечер • Минимализм</div>
+</div>
+</div>
+<div class="rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[4/5]" src="images/look-2.png"/>
+<div class="p-5">
+<div class="text-sm font-medium">Soft Office</div>
+<div class="text-sm text-[rgb(var(--muted))]">Молочный • Офис • Классика</div>
+</div>
+</div>
+<div class="rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[4/5]" src="images/look-3.png"/>
+<div class="p-5">
+<div class="text-sm font-medium">Weekend Minimal</div>
+<div class="text-sm text-[rgb(var(--muted))]">Песочный • Выходной • Минимализм</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- BLOG -->
+<section class="hidden" data-page="blog">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Журнал</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Заметки AURELLE</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Короткие заметки о стиле, уходе и капсулах — чтобы вещи служили дольше и сочетались проще.</p>
+</div>
+<div class="grid gap-5 lg:grid-cols-3">
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-date="12 янв 2026" data-img="images/blog-1.png" data-lead="Простые привычки, которые сохраняют форму, цвет и фактуру надолго." data-post-id="care" data-post-link="true" data-tag="Уход" data-title="Как ухаживать за шерстью и шёлком" href="#post">
+<img alt="" class="w-full object-cover aspect-[16/9]" src="images/blog-1.png"/>
+<div class="p-5 space-y-3">
+<div class="flex items-center justify-between gap-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Уход</span>
+<span class="text-xs text-[rgb(var(--muted))]">12 2026</span>
+</div>
+<div class="text-base font-medium group-hover:opacity-80 transition">Как ухаживать за шерстью и шёлком</div>
+<div class="text-sm text-[rgb(var(--muted))]">Простые привычки, которые сохраняют форму, цвет и фактуру надолго.</div>
+</div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-date="19 мар 2026" data-img="images/blog-2.png" data-lead="Минимум вещей — максимум сочетаний. Готовые формулы." data-post-id="capsule" data-post-link="true" data-tag="Капсула" data-title="Капсула на неделю: 12 образов из 6 вещей" href="#post">
+<img alt="" class="w-full object-cover aspect-[16/9]" src="images/blog-2.png"/>
+<div class="p-5 space-y-3">
+<div class="flex items-center justify-between gap-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Капсула</span>
+<span class="text-xs text-[rgb(var(--muted))]">28 2025</span>
+</div>
+<div class="text-base font-medium group-hover:opacity-80 transition">Капсула на неделю: 12 образов из 6 вещей</div>
+<div class="text-sm text-[rgb(var(--muted))]">Минимум вещей — максимум сочетаний. Готовые формулы.</div>
+</div>
+</a>
+<a class="group cardFX rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-date="03 фев 2026" data-img="images/blog-3.png" data-lead="Правила, которые делают образ дорогим без логотипов." data-post-id="quietlux" data-post-link="true" data-tag="Стиль" data-title="Тихий люкс: что это и как носить" href="#post">
+<img alt="" class="w-full object-cover aspect-[16/9]" src="images/blog-3.png"/>
+<div class="p-5 space-y-3">
+<div class="flex items-center justify-between gap-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Стиль</span>
+<span class="text-xs text-[rgb(var(--muted))]">10 2025</span>
+</div>
+<div class="text-base font-medium group-hover:opacity-80 transition">Тихий люкс: что это и как носить</div>
+<div class="text-sm text-[rgb(var(--muted))]">Правила, которые делают образ дорогим без логотипов.</div>
+</div>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- POST -->
+<section class="hidden" data-page="post">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<article class="py-14 max-w-3xl space-y-8">
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]" id="postTag"></span>
+<span class="text-xs text-[rgb(var(--muted))]" id="postDate">12 2026</span>
+</div>
+<h1 class="serif text-3xl sm:text-4xl font-medium tracking-tight" id="postTitle">Заметки AURELLE</h1>
+<p class="text-sm sm:text-base text-[rgb(var(--muted))]" id="postLead">
+Истории об уходе, стилизации и тканях — коротко и по делу.
+</p>
+</div>
+<div class="rounded-3xl border border-[rgb(var(--line))] overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[16/9]" id="postHeroImg" src="images/blog-1.png"/>
+</div>
+<div class="space-y-6 text-sm sm:text-base text-[rgb(var(--muted))] leading-relaxed" id="postBody">
+ body JS 
+</div>
+<div class="pt-6 border-t border-[rgb(var(--line))] text-sm text-[rgb(var(--muted))]">
+<a class="underline underline-offset-4" href="#blog">Журнал</a>
+</div>
+</article>
+</div>
+</section>
+<!-- ABOUT -->
+<section class="hidden" data-page="about">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-10">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">О бренде</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight"> . .</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">AURELLE .</p>
+</div>
+<div class="grid gap-6 lg:grid-cols-2 items-start">
+<div class="rounded-3xl border border-[rgb(var(--line))] overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[4/3]" src="images/about.png"/>
+</div>
+<div class="space-y-4 text-sm text-[rgb(var(--muted))] leading-relaxed">
+<p>AURELLE — женский гардероб в эстетике тихого люкса: чистые линии, точная посадка и тактильные материалы.</p>
+<p>Мы делаем вещи, которые легко комбинировать: капсула на каждый день, офис и вечер — без лишнего шума.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- CONTACTS -->
+<section class="hidden" data-page="contacts">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Контакты</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Связаться с нами</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Напишите нам — поможем с размером, подбором образа и оформлением заказа.</p>
+</div>
+<div class="grid gap-6 lg:grid-cols-2">
+<div class="rounded-3xl border border-[rgb(var(--line))] overflow-hidden">
+<img alt="" class="w-full object-cover aspect-[4/3]" src="images/contacts.png"/>
+</div>
+<div class="rounded-3xl border border-[rgb(var(--line))] glass p-6 space-y-4">
+<div class="grid gap-3">
+<input class="rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--bg))] px-4 py-2.5 text-sm ring-accent" placeholder=""/>
+<input class="rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--bg))] px-4 py-2.5 text-sm ring-accent" placeholder="Email"/>
+<textarea class="min-h-[140px] rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--bg))] px-4 py-2.5 text-sm ring-accent" placeholder=""></textarea>
+</div>
+<button class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition">Написать</button>
+<div class="text-xs text-[rgb(var(--muted))]">
+ hello@aurelle.studio · Пн–Сб 10:00–19:00
+ </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ACCOUNT -->
+<section class="hidden" data-page="account">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-8">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Аккаунт</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Личный кабинет</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Вход и управление профилем сохраняются локально в браузере.</p>
+</div><div class="rounded-3xl border border-[rgb(var(--line))] glass p-6 sm:p-8 max-w-2xl" id="accountRoot">
+ JS 
+</div>
+</div>
+</div>
+</section>
+<section class="hidden" data-page="cart">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-10">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Корзина</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Корзина</h2>
+</div>
+<div class="space-y-6" id="cartRoot"></div>
+</div>
+</div>
+</section>
+<section class="hidden" data-page="favorites">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-14 space-y-10">
+<div class="space-y-3">
+<span class="inline-flex items-center rounded-full border border-[rgb(var(--line))] px-2.5 py-1 text-[11px] uppercase tracking-widest text-[rgb(var(--muted))]">Избранное</span>
+<h2 class="serif text-2xl sm:text-3xl font-medium tracking-tight">Избранное</h2>
+<p class="max-w-2xl text-sm sm:text-base text-[rgb(var(--muted))]">Сохранённые позиции. Здесь можно быстро вернуться к понравившимся вещам.</p>
+</div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" id="favRoot"></div>
+</div>
+</div>
+</section>
+<!-- 404 -->
+<section class="hidden" data-page="404">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-20 text-center space-y-4">
+<div class="text-xs tracking-[0.35em] uppercase text-[rgb(var(--muted))]">404</div>
+<h1 class="serif text-3xl font-medium">Страница не найдена</h1>
+<p class="text-sm text-[rgb(var(--muted))]">Проверьте адрес или вернитесь на главную.</p>
+<div class="flex justify-center gap-3">
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition" href="#home">На главную</a>
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" href="#catalog">Каталог</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="mt-16 border-t border-[rgb(var(--line))]">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+<div class="py-10 grid gap-8 md:grid-cols-3">
+<div class="space-y-3">
+<div class="text-sm tracking-[0.35em] font-semibold">AURELLE</div>
+<p class="text-sm text-[rgb(var(--muted))]">
+ Женская одежда в эстетике тихого люкса: чистые линии, идеальная посадка, тактильные ткани.
+ </p>
+</div>
+<div class="space-y-3">
+<div class="text-sm font-medium">Контакты</div>
+<div class="grid gap-2 text-sm text-[rgb(var(--muted))]">
+<a class="hover:text-[rgb(var(--fg))]" href="#catalog">Каталог</a>
+<a class="hover:text-[rgb(var(--fg))]" href="#lookbook">Книга образов</a>
+<a class="hover:text-[rgb(var(--fg))]" href="#blog">Журнал</a>
+<a class="hover:text-[rgb(var(--fg))]" href="#about">О бренде</a>
+<a class="hover:text-[rgb(var(--fg))]" href="#contacts">Контакты</a>
+</div>
+</div>
+<div class="space-y-3">
+<div class="text-sm font-medium">Фильтры</div>
+<div class="text-sm text-[rgb(var(--muted))] space-y-1">
+<div>Москва • онлайн по всей РФ</div><div>hello@aurelle.studio</div><div>Пн–Сб 10:00–19:00</div>
+</div>
+</div>
+</div>
+<div class="border-t border-[rgb(var(--line))]"></div>
+<div class="py-6 text-xs text-[rgb(var(--muted))] flex items-center justify-between">
+<span> 2026 AURELLE</span>
+<span class="tracking-widest uppercase">UI shell</span>
+</div>
+</div>
+</footer>
+<div aria-hidden="true" id="bgDebug">BG OK</div>
+<div class="fixed inset-0 bg-black/30 opacity-0 pointer-events-none transition-opacity" id="cartOverlay"></div>
+<aside class="fixed right-0 top-0 h-full w-full max-w-[420px] translate-x-full transition-transform duration-300 border-l border-[rgb(var(--line))] glass backdrop-blur-xl z-50" id="miniCart">
+<div class="h-full flex flex-col">
+<div class="p-6 border-b border-[rgb(var(--line))] flex items-center justify-between">
+<div class="space-y-1">
+<div class="text-xs tracking-[0.35em] uppercase text-[rgb(var(--muted))]"></div>
+<div class="serif text-2xl font-medium tracking-tight">Mini-cart</div>
+</div>
+<button class="rounded-xl border border-[rgb(var(--line))] px-3 py-2 text-sm hover:bg-black/[0.04] transition" id="miniCartClose">Закрыть</button>
+</div>
+<div class="p-6 flex-1 overflow-auto space-y-4" id="miniCartBody"></div>
+<div class="p-6 border-t border-[rgb(var(--line))] space-y-4">
+<div class="flex items-center justify-between">
+<div class="text-sm text-[rgb(var(--muted))]"></div>
+<div class="text-lg font-medium" id="miniCartTotal">0 ₽</div>
+</div>
+<div class="grid gap-3">
+<a class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition" href="#cart" id="miniCartCheckout">Корзина</a>
+<button class="inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition" id="miniCartContinue">Продолжить покупки</button>
+</div>
+<div class="text-xs text-[rgb(var(--muted))]">* UI-: </div>
+</div>
+</div>
+</aside>
+<div class="fixed inset-0 bg-black/60 opacity-0 pointer-events-none transition-opacity z-[9998]" id="lightboxOverlay"></div>
+<div class="fixed inset-0 flex items-center justify-center p-4 opacity-0 pointer-events-none z-[9999]" id="lightbox">
+<div class="relative w-full max-w-5xl">
+<button aria-label="Закрыть" class="absolute -top-12 right-0 rounded-xl border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10 transition" id="lightboxClose">×</button>
+<div class="rounded-3xl overflow-hidden border border-white/15 bg-black/20">
+<img alt="" class="w-full max-h-[85vh] object-contain bg-black" id="lightboxImg" src=""/>
+</div>
+<button aria-label="Предыдущее фото" class="absolute left-0 top-1/2 -translate-y-1/2 rounded-xl border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10 transition" id="lightboxPrev">‹</button>
+<button aria-label="Следующее фото" class="absolute right-0 top-1/2 -translate-y-1/2 rounded-xl border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10 transition" id="lightboxNext">›</button>
+</div>
+</div>
+<script>
+ // ===== UI helpers =====
+ const known = new Set(["#home","#collection","#catalog","#product","#lookbook","#blog","#post","#about","#contacts","#account","#cart","#favorites","#404",""]);
+ const mnav = document.getElementById("mnav");
+ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+ const PAGE_TRANSITION_MS = 380;
+ let pageTransitionToken = 0;
+ let leaveTimer = null;
+ const PRODUCT_FLIGHT_MS = 480;
+ let productFlightToken = 0;
+ let productFlightClone = null;
+ let __flyLock = 0;
+ let currentSize = "M";
+ let productNoticeTimer = null;
+ let addToCartLabelTimer = null;
+ let productGallery = [];
+ let galleryIndex = 0;
+ document.getElementById("menuBtn")?.addEventListener("click", () => mnav.classList.toggle("hidden"));
+
+ // ===== Product selection (safe) =====
+ function pickText(el){ return (el?.textContent || "").trim(); }
+ function findPrice(root){
+ const nodes = Array.from(root.querySelectorAll("div,span,p,strong,b"));
+ const n = nodes.find(x => /СЂСѓР±|RUB|в‚Ѕ/i.test(x.textContent));
+ return n ? pickText(n) : "";
+ }
+ function findTitle(root){
+ const t = root.querySelector(".text-sm.font-medium") || root.querySelector("h3,h4,h2,h1");
+ return t ? pickText(t) : "";
+ }
+ function storeSelectedProductFromCard(a){
+ const imgEl = a.querySelector("img");
+ const img = imgEl?.getAttribute("src") || "images/product-1.png";
+ const title = findTitle(a);
+ const price = findPrice(a) || "0 ?";
+ localStorage.setItem("selectedProduct", JSON.stringify({img,title,price}));
+ }
+ function showProductNotice(text){
+ const notice = document.getElementById("productNotice");
+ if (!notice) return;
+ window.clearTimeout(productNoticeTimer);
+ if (!text){
+ notice.textContent = "";
+ notice.classList.add("hidden");
+ return;
+ }
+ notice.textContent = text;
+ notice.classList.remove("hidden");
+ productNoticeTimer = window.setTimeout(() => {
+ notice.textContent = "";
+ notice.classList.add("hidden");
+ }, 1600);
+ }
+ function setCurrentSize(size){
+ currentSize = size || "";
+ document.querySelectorAll("[data-size-btn]").forEach((btn) => {
+ const val = btn.getAttribute("data-size-btn") || "";
+ const active = Boolean(currentSize) && val === currentSize;
+ btn.classList.toggle("is-active", active);
+ btn.setAttribute("aria-pressed", active ? "true" : "false");
+ });
+ }
+ function collectProductGallery(){
+ const main = document.getElementById("productMainImg");
+ const thumbImgs = Array.from(document.querySelectorAll("#productThumbs img"));
+ const seen = new Set();
+ const nextGallery = [];
+ const pushUnique = (src) => {
+ const s = String(src || "").trim();
+ if (!s) return;
+ if (seen.has(s)) return;
+ seen.add(s);
+ nextGallery.push(s);
+ };
+ pushUnique(main?.getAttribute("src") || main?.src || "");
+ thumbImgs.forEach((img) => pushUnique(img.getAttribute("src") || img.src || ""));
+ productGallery = nextGallery;
+ }
+ function renderProductThumbs(){
+ const wrap = document.getElementById("productThumbs");
+ if (!wrap) return;
+ if (!productGallery.length){
+ wrap.innerHTML = "";
+ return;
+ }
+ wrap.innerHTML = productGallery.map((src, i) => `
+ <button type="button" class="thumbBtn rounded-2xl border border-[rgb(var(--line))] overflow-hidden" data-gallery-thumb data-gallery-index="${i}">
+ <img class="w-full h-full object-cover aspect-square" src="${src}" alt=" ${i + 1}">
+ </button>
+ `).join("");
+ }
+ function updateThumbActive(){
+ document.querySelectorAll("[data-gallery-thumb]").forEach((btn) => {
+ const idx = Number(btn.getAttribute("data-gallery-index") || "0");
+ btn.classList.toggle("is-active", idx === galleryIndex);
+ });
+ }
+ function updateLightbox(){
+ if (!productGallery.length) return;
+ const img = document.getElementById("lightboxImg");
+ if (!img) return;
+ img.src = productGallery[galleryIndex];
+ }
+ function setGalleryIndex(i){
+ if (!productGallery.length) return;
+ galleryIndex = (Number(i) + productGallery.length) % productGallery.length;
+ const main = document.getElementById("productMainImg");
+ if (main){
+ main.src = productGallery[galleryIndex];
+ }
+ updateThumbActive();
+ const box = document.getElementById("lightbox");
+ if (box?.classList.contains("is-open")) updateLightbox();
+ }
+ function openLightbox(i){
+ if (!productGallery.length) return;
+ galleryIndex = (Number(i) + productGallery.length) % productGallery.length;
+ updateLightbox();
+ const overlay = document.getElementById("lightboxOverlay");
+ const box = document.getElementById("lightbox");
+ if (!overlay || !box) return;
+ overlay.classList.add("is-open");
+ box.classList.add("is-open");
+ document.body.classList.add("lock-scroll");
+ }
+ function closeLightbox(){
+ document.getElementById("lightboxOverlay")?.classList.remove("is-open");
+ document.getElementById("lightbox")?.classList.remove("is-open");
+ document.body.classList.remove("lock-scroll");
+ }
+ function buildProductGallery(){
+ collectProductGallery();
+ renderProductThumbs();
+ if (!productGallery.length) return;
+ const mainSrc = document.getElementById("productMainImg")?.getAttribute("src") || "";
+ const matched = productGallery.indexOf(mainSrc);
+ galleryIndex = matched >= 0 ? matched : 0;
+ if (matched < 0){
+ const main = document.getElementById("productMainImg");
+ if (main) main.src = productGallery[0];
+ }
+ updateThumbActive();
+ }
+ function applySelectedProduct(){
+ if (location.hash !== "#product") return;
+ let payload = null;
+ try { payload = JSON.parse(localStorage.getItem("selectedProduct") || "null"); } catch(_){}
+ if (payload){
+ const imgEl = document.getElementById("productMainImg");
+ const titleEl = document.getElementById("productTitle");
+ const priceEl = document.getElementById("productPrice");
+ if (imgEl) imgEl.src = payload.img;
+ if (titleEl) titleEl.textContent = payload.title;
+ if (priceEl) priceEl.textContent = payload.price;
+ }
+ setCurrentSize("M");
+ showProductNotice("");
+ buildProductGallery();
+ setFavButtonState();
+ }
+
+ const CART_KEY = "cartItems";
+ const FAV_KEY = "favoriteItems";
+
+ function getCart(){
+ try {
+ const parsed = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+ return Array.isArray(parsed) ? parsed : [];
+ } catch (_){
+ return [];
+ }
+ }
+
+ function saveCart(cart){
+ localStorage.setItem(CART_KEY, JSON.stringify(Array.isArray(cart) ? cart : []));
+ updateCartCount();
+ if (document.getElementById("miniCart")?.classList.contains("is-open")){
+ renderMiniCart();
+ }
+ }
+
+ function updateCartCount(){
+ const countEl = document.getElementById("cartCount");
+ const cart = getCart();
+ const totalQty = cart.reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+ if (!countEl) return;
+ if (totalQty > 0){
+ countEl.textContent = totalQty;
+ countEl.classList.remove("hidden");
+ } else {
+ countEl.classList.add("hidden");
+ }
+ }
+
+ function getFav(){
+ try {
+ const parsed = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+ return Array.isArray(parsed) ? parsed : [];
+ } catch (_){
+ return [];
+ }
+ }
+
+ function saveFav(list){
+ localStorage.setItem(FAV_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+ updateFavCount();
+ }
+
+ function updateFavCount(){
+ const el = document.getElementById("favCount");
+ if(!el) return;
+ const fav = getFav();
+ const n = fav.length;
+ if(n > 0){
+ el.textContent = n;
+ el.classList.remove("hidden");
+ }else{
+ el.classList.add("hidden");
+ }
+ }
+
+ function getCurrentProductPayload(){
+ const title = document.getElementById("productTitle")?.textContent?.trim() || "";
+ const priceText = document.getElementById("productPrice")?.textContent || "0";
+ const img = document.getElementById("productMainImg")?.src || "";
+ const price = parseInt(priceText.replace(/\D/g,"")) || 0;
+ return { title, price, img };
+ }
+
+ function isInFav(title){
+ return getFav().some(x => x.title === title);
+ }
+
+ function setFavButtonState(){
+ const btn = document.getElementById("favToggleBtn");
+ if(!btn) return;
+ const title = document.getElementById("productTitle")?.textContent?.trim() || "";
+ const active = title && isInFav(title);
+ if(active){
+ btn.textContent = "В избранном";
+ btn.classList.add("bg-black/[0.06]");
+ }else{
+ btn.textContent = "В избранное";
+ btn.classList.remove("bg-black/[0.06]");
+ }
+ }
+
+ function toggleFavorite(){
+ const p = getCurrentProductPayload();
+ if(!p.title) return;
+
+ const fav = getFav();
+ const idx = fav.findIndex(x => x.title === p.title);
+ const added = idx < 0;
+ if(idx >= 0) fav.splice(idx, 1);
+ else fav.unshift({ title: p.title, price: p.price, img: p.img });
+
+ saveFav(fav);
+ setFavButtonState();
+ if (added){
+ const btn = document.getElementById("favToggleBtn");
+ btn?.classList.remove("savedPulse");
+ requestAnimationFrame(() => btn?.classList.add("savedPulse"));
+ window.setTimeout(() => btn?.classList.remove("savedPulse"), 460);
+ }
+ }
+
+ function renderFavorites(){
+ const root = document.getElementById("favRoot");
+ if(!root) return;
+ const fav = getFav();
+
+ if(fav.length === 0){
+ root.innerHTML = `
+ <div class="panelElev rounded-2xl border border-[rgb(var(--line))] glass p-6 text-sm text-[rgb(var(--muted))] sm:col-span-2 lg:col-span-3">
+Пока нет избранных вещей. Нажимай «В избранное» на карточках — и они появятся здесь.
+ </div>
+ `;
+ return;
+ }
+
+ root.innerHTML = fav.map((item, idx) => `
+ <div class="panelElev rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden">
+ <a href="#product" class="block" data-product-id="" data-fav-open="1" data-fav-index="${idx}">
+ <img src="${item.img}" class="w-full object-cover aspect-[3/4]" alt="">
+ </a>
+ <div class="p-4 space-y-2">
+ <div class="text-sm font-medium">${(item.title||"").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>
+ <div class="text-sm text-[rgb(var(--muted))]">${(item.price||0).toLocaleString("ru-RU")} ₽</div>
+ <div class="flex items-center justify-between gap-3">
+ <a href="#product" class="text-xs underline underline-offset-4" data-fav-open="1" data-fav-index="${idx}">Открыть</a>
+ <button class="text-xs text-[rgb(var(--muted))] underline underline-offset-4" data-fav-remove="${idx}">
+ 
+ </button>
+ </div>
+ </div>
+ </div>
+ `).join("");
+ }
+
+ function openMiniCart(){
+ document.body.classList.add("lock-scroll");
+ document.getElementById("cartOverlay")?.classList.add("is-open");
+ document.getElementById("miniCart")?.classList.add("is-open");
+ renderMiniCart();
+ }
+
+ function closeMiniCart(){
+ document.body.classList.remove("lock-scroll");
+ document.getElementById("cartOverlay")?.classList.remove("is-open");
+ document.getElementById("miniCart")?.classList.remove("is-open");
+ }
+
+ function formatRUB(n){
+ try{ return n.toLocaleString("ru-RU") + " ₽"; } catch{ return n + " ₽"; }
+ }
+ function clamp(v,min,max){
+ return Math.min(max, Math.max(min, v));
+ }
+
+ function renderMiniCart(){
+ const body = document.getElementById("miniCartBody");
+ const totalEl = document.getElementById("miniCartTotal");
+ if(!body || !totalEl) return;
+
+ const cart = getCart();
+ if(cart.length === 0){
+ body.innerHTML = `
+ <div class="panelElev rounded-2xl border border-[rgb(var(--line))] glass p-5">
+ <div class="text-sm font-medium"> </div>
+ <div class="text-sm text-[rgb(var(--muted))] mt-1">Добавьте первый товар, чтобы увидеть итог и оформить заказ.</div>
+ </div>
+ `;
+ totalEl.textContent = formatRUB(0);
+ return;
+ }
+
+ let total = 0;
+ body.innerHTML = cart.map((item, idx) => {
+ total += (item.price||0) * (item.qty||0);
+ const safeTitle = (item.title || "").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const img = item.img || "";
+ return `
+ <div class="panelElev rounded-2xl border border-[rgb(var(--line))] glass p-4 flex gap-4 items-center">
+ <img src="${img}" class="w-16 h-20 object-cover rounded-xl border border-[rgb(var(--line))]" alt="">
+ <div class="flex-1 min-w-0">
+ <div class="text-sm font-medium truncate">${safeTitle}</div>
+ <div class="text-sm text-[rgb(var(--muted))]">${formatRUB(item.price||0)}</div>
+ ${item.size ? `<div class="text-xs text-[rgb(var(--muted))] mt-1">: ${item.size}</div>` : ""}
+ <div class="mt-2 flex items-center gap-2">
+ <button class="miniQtyBtn rounded-lg border border-[rgb(var(--line))] px-2 py-1 text-sm hover:bg-black/[0.04]" data-mini-qty="-1" data-mini-index="${idx}">-</button>
+ <span class="text-sm">${item.qty}</span>
+ <button class="miniQtyBtn rounded-lg border border-[rgb(var(--line))] px-2 py-1 text-sm hover:bg-black/[0.04]" data-mini-qty="1" data-mini-index="${idx}">+</button>
+ <button class="miniRemoveBtn ml-3 text-xs text-[rgb(var(--muted))] underline underline-offset-4" data-mini-remove="${idx}"></button>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join("");
+
+ totalEl.textContent = formatRUB(total);
+ }
+
+ async function animateFlyToCart(){
+ const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if (reduce) return false;
+ if (__flyLock) return false;
+
+ const img = document.getElementById("productMainImg");
+ const cartBtn = document.getElementById("cartBtn") || document.getElementById("cartCount");
+ if (!img || !cartBtn) return false;
+
+ const imgRect = img.getBoundingClientRect();
+ const targetRect = cartBtn.getBoundingClientRect();
+ if (imgRect.width < 10 || imgRect.height < 10) return false;
+
+ __flyLock = 1;
+ let clone = null;
+
+ try{
+ const startX = imgRect.left + imgRect.width / 2;
+ const startY = imgRect.top + imgRect.height / 2;
+ const endX = targetRect.left + targetRect.width / 2;
+ const endY = targetRect.top + targetRect.height / 2;
+ const dx = endX - startX;
+ const dy = endY - startY;
+ const arc = clamp(-Math.abs(dx) * 0.12, -160, -70);
+ const drift = dx * 0.06;
+ const toTf = (cx, cy, scale, rotateDeg) =>
+ `translate3d(${cx - imgRect.width / 2}px, ${cy - imgRect.height / 2}px, 0) scale(${scale}) rotate(${rotateDeg}deg)`;
+
+ clone = document.createElement("img");
+ clone.src = img.currentSrc || img.src;
+ clone.className = "flyItem";
+ clone.style.left = "0px";
+ clone.style.top = "0px";
+ clone.style.width = imgRect.width + "px";
+ clone.style.height = imgRect.height + "px";
+ clone.style.opacity = "1";
+ clone.style.transform = toTf(startX, startY, 1, 0);
+ document.body.appendChild(clone);
+
+ const animation = clone.animate(
+ [
+ { transform: toTf(startX, startY, 1, 0), opacity: 1, offset: 0 },
+ {
+ transform: toTf(startX + dx * 0.45 + drift, startY + dy * 0.25 + arc, 0.72, 6),
+ opacity: 0.95,
+ offset: 0.35
+ },
+ {
+ transform: toTf(startX + dx * 0.85, startY + dy * 0.75 + arc * 0.25, 0.28, -6),
+ opacity: 0.6,
+ offset: 0.7
+ },
+ { transform: toTf(endX, endY, 0.08, 0), opacity: 0, offset: 1 }
+ ],
+ {
+ duration: 520,
+ easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+ fill: "forwards"
+ }
+ );
+
+ await animation.finished;
+
+ const badge = document.getElementById("cartCount");
+ if (badge && !badge.classList.contains("hidden")){
+ badge.animate(
+ [{ transform:"scale(1)" }, { transform:"scale(1.18)" }, { transform:"scale(1)" }],
+ { duration: 260, easing: "cubic-bezier(0.16,1,0.3,1)" }
+ );
+ }
+ return true;
+ } catch (_){
+ return false;
+ } finally {
+ if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
+ __flyLock = 0;
+ }
+ }
+
+ async function addCurrentProductToCart(){
+ if (!currentSize){
+ showProductNotice(" ");
+ return;
+ }
+ await animateFlyToCart();
+ const title = document.getElementById("productTitle")?.textContent?.trim();
+ const priceText = document.getElementById("productPrice")?.textContent || "0";
+ const img = document.getElementById("productMainImg")?.src || "";
+
+ if (!title) return;
+ const price = parseInt(priceText.replace(/\D/g, ""), 10) || 0;
+
+ const cart = getCart();
+ const existing = cart.find((i) => i.title === title && i.size === currentSize);
+
+ if (existing){
+ existing.qty += 1;
+ } else {
+ cart.push({ title, price, img, size: currentSize, qty: 1 });
+ }
+
+ saveCart(cart);
+ const btn = document.getElementById("addToCartBtn");
+ if (btn){
+ const original = btn.getAttribute("data-default-label") || btn.textContent || "Добавить в корзину";
+ btn.setAttribute("data-default-label", original);
+ btn.textContent = "В избранном";
+ window.clearTimeout(addToCartLabelTimer);
+ addToCartLabelTimer = window.setTimeout(() => {
+ btn.textContent = original;
+ }, 1000);
+ }
+ showProductNotice(" ");
+ openMiniCart();
+ }
+
+ function renderCart(){
+ const root = document.getElementById("cartRoot");
+ if (!root) return;
+
+ const cart = getCart();
+ if (cart.length === 0){
+ root.innerHTML = `
+ <div class="text-sm text-[rgb(var(--muted))]">
+Корзина пуста. Добавь вещи из каталога — и они появятся здесь.
+ </div>
+ `;
+ return;
+ }
+
+ let total = 0;
+ root.innerHTML = cart.map((item, index) => {
+ total += item.price * item.qty;
+ return `
+ <div class="panelElev rounded-2xl border border-[rgb(var(--line))] glass p-5 flex gap-5 items-center">
+ <img src="${item.img}" class="w-24 h-32 object-cover rounded-xl border border-[rgb(var(--line))]" />
+ <div class="flex-1 space-y-2">
+ <div class="font-medium">${item.title}</div>
+ <div class="text-sm text-[rgb(var(--muted))]">${item.price.toLocaleString()} ₽</div>
+ ${item.size ? `<div class="text-xs text-[rgb(var(--muted))]">: ${item.size}</div>` : ""}
+ <div class="flex items-center gap-2">
+ <button onclick="changeQty(${index},-1)" class="px-2 border border-[rgb(var(--line))] rounded">-</button>
+ <span>${item.qty}</span>
+ <button onclick="changeQty(${index},1)" class="px-2 border border-[rgb(var(--line))] rounded">+</button>
+ <button onclick="removeItem(${index})" class="ml-4 text-xs text-[rgb(var(--muted))] underline"></button>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join("") + `
+ <div class="pt-6 border-t border-[rgb(var(--line))] text-right">
+ <div class="text-lg font-medium">: ${total.toLocaleString()} ₽</div>
+ </div>
+ `;
+ }
+
+ function changeQty(index, delta){
+ const cart = getCart();
+ if (!cart[index]) return;
+ cart[index].qty += delta;
+ if (cart[index].qty <= 0){
+ cart.splice(index, 1);
+ }
+ saveCart(cart);
+ renderCart();
+ }
+
+ function removeItem(index){
+ const cart = getCart();
+ if (!cart[index]) return;
+ cart.splice(index, 1);
+ saveCart(cart);
+ renderCart();
+ }
+ document.addEventListener("click",(e)=>{
+ const rm = e.target.closest("[data-fav-remove]");
+ if(rm){
+ const idx = parseInt(rm.getAttribute("data-fav-remove")||"0");
+ const fav = getFav();
+ fav.splice(idx,1);
+ saveFav(fav);
+ renderFavorites();
+ return;
+ }
+
+ const open = e.target.closest('[data-fav-open="1"]');
+ if(open){
+ const idx = parseInt(open.getAttribute("data-fav-index")||"0");
+ const item = getFav()[idx];
+ if(!item) return;
+ localStorage.setItem("selectedProduct", JSON.stringify({
+ id: "", img: item.img, title: item.title, price: (item.price||0).toLocaleString("ru-RU") + " ₽"
+ }));
+ }
+
+ const qtyBtn = e.target.closest("[data-mini-qty]");
+ if(qtyBtn){
+ const idx = parseInt(qtyBtn.getAttribute("data-mini-index")||"0");
+ const delta = parseInt(qtyBtn.getAttribute("data-mini-qty")||"0");
+ const cart = getCart();
+ if(!cart[idx]) return;
+ cart[idx].qty += delta;
+ if(cart[idx].qty <= 0) cart.splice(idx,1);
+ saveCart(cart);
+ renderMiniCart();
+ return;
+ }
+
+ const rmBtn = e.target.closest("[data-mini-remove]");
+ if(rmBtn){
+ const idx = parseInt(rmBtn.getAttribute("data-mini-remove")||"0");
+ const cart = getCart();
+ cart.splice(idx,1);
+ saveCart(cart);
+ renderMiniCart();
+ return;
+ }
+ });
+
+ function bindMiniCartHandlers(){
+ const cartBtn = document.getElementById("cartBtn");
+ const overlay = document.getElementById("cartOverlay");
+ const closeBtn = document.getElementById("miniCartClose");
+ const continueBtn = document.getElementById("miniCartContinue");
+ const checkoutBtn = document.getElementById("miniCartCheckout");
+
+ cartBtn?.addEventListener("click", (e) => {
+ e.preventDefault();
+ openMiniCart();
+ });
+ overlay?.addEventListener("click", closeMiniCart);
+ closeBtn?.addEventListener("click", closeMiniCart);
+ continueBtn?.addEventListener("click", closeMiniCart);
+ checkoutBtn?.addEventListener("click", (e) => {
+ e.preventDefault();
+ closeMiniCart();
+ const href = checkoutBtn.getAttribute("href") || "#cart";
+ location.hash = href;
+ });
+
+ document.addEventListener("keydown", (e) => {
+ if (e.key === "Escape"){
+ closeLightbox();
+ closeMiniCart();
+ }
+ });
+ }
+ function cancelProductFlight(){
+ productFlightToken += 1;
+ if (productFlightClone && productFlightClone.parentNode){
+ productFlightClone.parentNode.removeChild(productFlightClone);
+ }
+ productFlightClone = null;
+ }
+ function captureProductFlightSource(prod){
+ if (!prod) return;
+ const img = prod.querySelector("img");
+ if (!img) return;
+ const rect = img.getBoundingClientRect();
+ if (!rect.width || !rect.height) return;
+ const style = window.getComputedStyle(img);
+ const radius = style.borderRadius || "18px";
+ const src = img.currentSrc || img.getAttribute("src") || "";
+ window.__lastProductFlight = {
+ src,
+ rect: {
+ left: rect.left,
+ top: rect.top,
+ width: rect.width,
+ height: rect.height
+ },
+ borderRadius: radius,
+ ts: Date.now()
+ };
+ }
+ function animateProductFlightIfPossible(){
+ if (prefersReducedMotion.matches) return;
+ const data = window.__lastProductFlight;
+ if (!data || !data.rect) return;
+
+ const target = document.getElementById("productMainImg");
+ if (!target || !target.complete || !target.naturalWidth) return;
+
+ const targetRect = target.getBoundingClientRect();
+ if (!targetRect.width || !targetRect.height) return;
+
+ cancelProductFlight();
+ const token = ++productFlightToken;
+
+ const clone = document.createElement("img");
+ clone.className = "flightClone";
+ clone.src = data.src || target.currentSrc || target.src;
+ clone.style.left = `${data.rect.left}px`;
+ clone.style.top = `${data.rect.top}px`;
+ clone.style.width = `${data.rect.width}px`;
+ clone.style.height = `${data.rect.height}px`;
+ clone.style.borderRadius = data.borderRadius || "18px";
+ clone.style.opacity = "1";
+ clone.style.filter = "blur(8px)";
+ document.body.appendChild(clone);
+ productFlightClone = clone;
+
+ const targetPrevOpacity = target.style.opacity;
+ target.style.opacity = "0";
+
+ requestAnimationFrame(() => {
+ if (token !== productFlightToken) return;
+ clone.style.left = `${targetRect.left}px`;
+ clone.style.top = `${targetRect.top}px`;
+ clone.style.width = `${targetRect.width}px`;
+ clone.style.height = `${targetRect.height}px`;
+ clone.style.borderRadius = "24px";
+ clone.style.filter = "blur(0px)";
+ clone.style.opacity = "1";
+ });
+
+ const finalize = () => {
+ if (token !== productFlightToken) return;
+ target.style.opacity = targetPrevOpacity || "1";
+ if (clone.parentNode) clone.parentNode.removeChild(clone);
+ if (productFlightClone === clone) productFlightClone = null;
+ window.__lastProductFlight = null;
+ };
+
+ clone.addEventListener("transitionend", finalize, { once: true });
+ window.setTimeout(finalize, PRODUCT_FLIGHT_MS + 80);
+ }
+
+ // ===== Blog selection (safe + different body) =====
+ const POSTS = {
+ care: `
+
+ <p>Правильный уход продлевает жизнь вещам: деликатная стирка, проветривание и бережное хранение — три базовых правила.</p>
+ <ul class="list-disc pl-5 space-y-2">
+ <li><b>Шерсть</b>: чаще проветривайте, чистите щёткой по ворсу, стирайте только в режиме «шерсть».</li>
+ <li><b>Шёлк</b>: используйте мягкое средство, не выкручивайте, сушите на полотенце в тени.</li>
+ <li><b>Пиджаки/пальто</b>: отдавайте в химчистку по сезону, храните на широких плечиках.</li>
+ </ul>
+ <div class="border-l-2 border-[rgb(var(--accent))] pl-4 text-[rgb(var(--fg))]">Совет: давайте вещам «отдохнуть» 24 часа между носками — ткань восстановит форму.</div>
+ <p>Так одежда сохраняет посадку и выглядит свежо дольше.</p>
+
+ `,
+ quietlux: `
+
+ <p>«Тихий люкс» — это качество материалов и посадки, а не громкие логотипы. Вещи выглядят дорого за счёт деталей.</p>
+ <ol class="list-decimal pl-5 space-y-2">
+ <li>Выбирайте <b>натуральные ткани</b> и плотные переплетения.</li>
+ <li>Следите за <b>линиями</b>: плечи, талия, длина рукава.</li>
+ <li>Держите палитру в нейтралях и добавляйте один акцент.</li>
+ </ol>
+ <p>Главное — минимализм без скуки: фактура и пропорции решают.</p>
+
+ `,
+ capsule: `
+
+ <p>Капсула экономит время и делает гардероб гибким. Нужны базовые вещи, которые легко комбинируются.</p>
+ <p><b>Мини-набор:</b> пальто, костюм, топ, брюки, юбка и платье — и уже десятки сочетаний.</p>
+ <div class="grid sm:grid-cols-2 gap-3">
+ <div class="rounded-xl border border-[rgb(var(--line))] p-4"><b>День</b><br/>пальто + топ + брюки</div>
+ <div class="rounded-xl border border-[rgb(var(--line))] p-4"><b>Вечер</b><br/>платье + пальто</div>
+ </div>
+ <p>Добавьте обувь и сумку в нейтрали — и образы будут собираться за минуты.</p>
+
+ `
+ };
+
+ function storeSelectedPostFromLink(a){
+ const payload = {
+ id: a.getAttribute("data-post-id") || "care",
+ img: a.getAttribute("data-img") || "images/blog-1.png",
+ tag: a.getAttribute("data-tag") || "",
+ date: a.getAttribute("data-date") || "",
+ title: a.getAttribute("data-title") || "",
+ lead: a.getAttribute("data-lead") || ""
+ };
+ localStorage.setItem("selectedPost", JSON.stringify(payload));
+ }
+ function applySelectedPost(){
+ if (location.hash !== "#post") return;
+ let payload = null;
+ try { payload = JSON.parse(localStorage.getItem("selectedPost") || "null"); } catch(_){}
+ if (!payload) return;
+
+ const tagEl = document.getElementById("postTag");
+ const dateEl = document.getElementById("postDate");
+ const titleEl = document.getElementById("postTitle");
+ const leadEl = document.getElementById("postLead");
+ const imgEl = document.getElementById("postHeroImg");
+ const bodyEl = document.getElementById("postBody");
+
+ if (tagEl) tagEl.textContent = payload.tag;
+ if (dateEl) dateEl.textContent = payload.date;
+ if (titleEl) titleEl.textContent = payload.title;
+ if (leadEl) leadEl.textContent = payload.lead;
+ if (imgEl) imgEl.src = payload.img;
+ if (bodyEl) bodyEl.innerHTML = POSTS[payload.id] || POSTS.care;
+ }
+
+ // ===== Account (local auth stub) =====
+ const USERS_KEY = "users";
+ const AUTH_USER_KEY = "authUser";
+ let accountMode = "login";
+ let showAddressForm = false;
+
+ function getUsers(){
+ try {
+ const parsed = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+ return Array.isArray(parsed) ? parsed : [];
+ } catch (_){
+ return [];
+ }
+ }
+ function setUsers(users){
+ localStorage.setItem(USERS_KEY, JSON.stringify(Array.isArray(users) ? users : []));
+ }
+ function getAuthUser(){
+ try {
+ const user = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || "null");
+ return user && typeof user === "object" ? user : null;
+ } catch (_){
+ return null;
+ }
+ }
+ function setAuthUser(user){
+ if (!user || typeof user !== "object") return;
+ localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+ }
+ function logout(){
+ localStorage.removeItem(AUTH_USER_KEY);
+ accountMode = "login";
+ showAddressForm = false;
+ location.hash = "#home";
+ }
+ function userNameFromEmail(email){
+ if (!email || typeof email !== "string") return "User";
+ return email.split("@")[0] || "User";
+ }
+ function inputClass(){
+ return "w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--bg))] px-4 py-2.5 text-sm ring-accent";
+ }
+ function cardClass(){
+ return "rounded-3xl border border-[rgb(var(--line))] glass p-6";
+ }
+ function buttonPrimaryClass(){
+ return "inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide bg-[rgb(var(--fg))] text-[rgb(var(--bg))] hover:opacity-90 transition";
+ }
+ function buttonGhostClass(){
+ return "inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm tracking-wide border border-[rgb(var(--line))] hover:bg-black/[0.04] transition";
+ }
+ function clearEl(el){
+ while (el.firstChild) el.removeChild(el.firstChild);
+ }
+ function makeField(labelText, type, name, placeholder){
+ const wrap = document.createElement("label");
+ wrap.className = "grid gap-2";
+ const label = document.createElement("span");
+ label.className = "text-xs uppercase tracking-widest text-[rgb(var(--muted))]";
+ label.textContent = labelText;
+ const input = document.createElement("input");
+ input.type = type;
+ input.name = name;
+ input.placeholder = placeholder;
+ input.className = inputClass();
+ wrap.appendChild(label);
+ wrap.appendChild(input);
+ return { wrap, input };
+ }
+ function persistAuthUserToUsers(authUser){
+ const users = getUsers();
+ const idx = users.findIndex(u => u.email === authUser.email);
+ if (idx >= 0){
+ users[idx] = { ...users[idx], addresses: authUser.addresses || [] };
+ setUsers(users);
+ }
+ }
+ function renderAccount(message = ""){
+ const root = document.getElementById("accountRoot");
+ if (!root) return;
+ clearEl(root);
+
+ const authUser = getAuthUser();
+ if (!authUser){
+ const form = document.createElement("form");
+ form.className = "space-y-4";
+ form.id = accountMode === "register" ? "registerForm" : "loginForm";
+
+ const title = document.createElement("h3");
+ title.className = "serif text-2xl font-medium tracking-tight";
+ title.textContent = accountMode === "register" ? "" : "";
+
+ const subtitle = document.createElement("p");
+ subtitle.className = "text-sm text-[rgb(var(--muted))]";
+ subtitle.textContent = accountMode === "register"
+ ? "Создайте профиль — избранное и корзина будут сохраняться в этом браузере."
+ : "Вход по e-mail. Профиль хранится локально в браузере.";
+
+ const notice = document.createElement("div");
+ notice.className = "text-sm";
+ notice.id = "accountNotice";
+ if (message){
+ notice.textContent = message;
+ notice.classList.add("text-[rgb(var(--muted))]");
+ }
+
+ const emailField = makeField("E-mail", "email", "email", "name@domain.com");
+ const passField = makeField("Пароль", "password", "password", "Минимум 6 символов");
+
+ const actions = document.createElement("div");
+ actions.className = "flex flex-wrap items-center gap-3 pt-2";
+
+ const submitBtn = document.createElement("button");
+ submitBtn.type = "submit";
+ submitBtn.className = buttonPrimaryClass();
+ submitBtn.textContent = accountMode === "register" ? "" : "";
+
+ const switchBtn = document.createElement("button");
+ switchBtn.type = "button";
+ switchBtn.className = buttonGhostClass();
+ switchBtn.textContent = accountMode === "register" ? " " : "";
+ switchBtn.addEventListener("click", () => {
+ accountMode = accountMode === "register" ? "login" : "register";
+ renderAccount();
+ });
+
+ actions.appendChild(submitBtn);
+ actions.appendChild(switchBtn);
+
+ form.appendChild(title);
+ form.appendChild(subtitle);
+ form.appendChild(notice);
+ form.appendChild(emailField.wrap);
+ form.appendChild(passField.wrap);
+ form.appendChild(actions);
+
+ form.addEventListener("submit", (e) => {
+ e.preventDefault();
+ const email = String(emailField.input.value || "").trim().toLowerCase();
+ const password = String(passField.input.value || "");
+ const noticeEl = document.getElementById("accountNotice");
+ const showError = (txt) => {
+ if (!noticeEl) return;
+ noticeEl.textContent = txt;
+ noticeEl.className = "text-sm text-red-600";
+ };
+ const showInfo = (txt) => {
+ if (!noticeEl) return;
+ noticeEl.textContent = txt;
+ noticeEl.className = "text-sm text-[rgb(var(--muted))]";
+ };
+
+ if (!email || !password){
+ showError(" email .");
+ return;
+ }
+ if (password.length < 6){
+ showError(" 6 .");
+ return;
+ }
+
+ const users = getUsers();
+ if (accountMode === "register"){
+ const exists = users.some(u => u.email === email);
+ if (exists){
+ showError(" email .");
+ return;
+ }
+ users.push({ email, password, addresses: [] });
+ setUsers(users);
+ showInfo(" . .");
+ accountMode = "login";
+ passField.input.value = "";
+ renderAccount(" . email.");
+ return;
+ }
+
+ const found = users.find(u => u.email === email);
+ if (!found){
+ showError(" . .");
+ return;
+ }
+ if (found.password !== password){
+ showError(" .");
+ return;
+ }
+
+ const user = {
+ email: found.email,
+ name: userNameFromEmail(found.email),
+ addresses: Array.isArray(found.addresses) ? found.addresses : []
+ };
+ setAuthUser(user);
+ showAddressForm = false;
+ renderAccount();
+ });
+
+ root.appendChild(form);
+ return;
+ }
+
+ const layout = document.createElement("div");
+ layout.className = "grid gap-6 lg:grid-cols-3";
+
+ const profileCard = document.createElement("section");
+ profileCard.className = cardClass() + " lg:col-span-1 space-y-4";
+ const profileTitle = document.createElement("h3");
+ profileTitle.className = "serif text-xl font-medium tracking-tight";
+ profileTitle.textContent = "";
+ const profileName = document.createElement("p");
+ profileName.className = "text-sm";
+ profileName.textContent = ": " + (authUser.name || userNameFromEmail(authUser.email));
+ const profileEmail = document.createElement("p");
+ profileEmail.className = "text-sm text-[rgb(var(--muted))]";
+ profileEmail.textContent = "Email: " + authUser.email;
+ const logoutBtn = document.createElement("button");
+ logoutBtn.type = "button";
+ logoutBtn.className = buttonGhostClass();
+ logoutBtn.textContent = "";
+ logoutBtn.addEventListener("click", logout);
+ profileCard.appendChild(profileTitle);
+ profileCard.appendChild(profileName);
+ profileCard.appendChild(profileEmail);
+ profileCard.appendChild(logoutBtn);
+
+ const addressesCard = document.createElement("section");
+ addressesCard.className = cardClass() + " lg:col-span-2 space-y-4";
+ const addrHeader = document.createElement("div");
+ addrHeader.className = "flex flex-wrap items-center justify-between gap-3";
+ const addrTitle = document.createElement("h3");
+ addrTitle.className = "serif text-xl font-medium tracking-tight";
+ addrTitle.textContent = "";
+ const addAddressBtn = document.createElement("button");
+ addAddressBtn.type = "button";
+ addAddressBtn.className = buttonGhostClass();
+ addAddressBtn.textContent = showAddressForm ? " " : " ";
+ addAddressBtn.addEventListener("click", () => {
+ showAddressForm = !showAddressForm;
+ renderAccount();
+ });
+ addrHeader.appendChild(addrTitle);
+ addrHeader.appendChild(addAddressBtn);
+
+ const addrList = document.createElement("div");
+ addrList.className = "grid gap-3";
+ const addresses = Array.isArray(authUser.addresses) ? authUser.addresses : [];
+ if (!addresses.length){
+ const empty = document.createElement("p");
+ empty.className = "text-sm text-[rgb(var(--muted))]";
+ empty.textContent = " .";
+ addrList.appendChild(empty);
+ } else {
+ addresses.forEach((addr, index) => {
+ const item = document.createElement("div");
+ item.className = "rounded-2xl border border-[rgb(var(--line))] p-4";
+ const label = document.createElement("div");
+ label.className = "text-xs uppercase tracking-widest text-[rgb(var(--muted))] mb-2";
+ label.textContent = " " + (index + 1);
+ const text = document.createElement("p");
+ text.className = "text-sm";
+ text.textContent = String(addr);
+ item.appendChild(label);
+ item.appendChild(text);
+ addrList.appendChild(item);
+ });
+ }
+
+ addressesCard.appendChild(addrHeader);
+ addressesCard.appendChild(addrList);
+
+ if (showAddressForm){
+ const addrForm = document.createElement("form");
+ addrForm.className = "grid gap-3 pt-2 border-t border-[rgb(var(--line))]";
+ const addrLabel = document.createElement("label");
+ addrLabel.className = "grid gap-2";
+ const addrLabelText = document.createElement("span");
+ addrLabelText.className = "text-xs uppercase tracking-widest text-[rgb(var(--muted))]";
+ addrLabelText.textContent = " ";
+ const addrInput = document.createElement("textarea");
+ addrInput.name = "address";
+ addrInput.className = inputClass() + " min-h-[100px]";
+ addrInput.placeholder = ", , , , ";
+ const addrNotice = document.createElement("div");
+ addrNotice.className = "text-sm text-[rgb(var(--muted))]";
+ addrNotice.id = "addressNotice";
+ const addrSubmit = document.createElement("button");
+ addrSubmit.type = "submit";
+ addrSubmit.className = buttonPrimaryClass();
+ addrSubmit.textContent = " ";
+ addrLabel.appendChild(addrLabelText);
+ addrLabel.appendChild(addrInput);
+ addrForm.appendChild(addrLabel);
+ addrForm.appendChild(addrNotice);
+ addrForm.appendChild(addrSubmit);
+ addrForm.addEventListener("submit", (e) => {
+ e.preventDefault();
+ const notice = document.getElementById("addressNotice");
+ const value = String(addrInput.value || "").trim();
+ if (!value){
+ if (notice){
+ notice.textContent = " .";
+ notice.className = "text-sm text-red-600";
+ }
+ return;
+ }
+ const freshUser = getAuthUser();
+ if (!freshUser) return;
+ const nextAddresses = Array.isArray(freshUser.addresses) ? freshUser.addresses.slice() : [];
+ nextAddresses.push(value);
+ const nextUser = { ...freshUser, addresses: nextAddresses };
+ setAuthUser(nextUser);
+ persistAuthUserToUsers(nextUser);
+ showAddressForm = false;
+ renderAccount();
+ });
+ addressesCard.appendChild(addrForm);
+ }
+
+ const ordersCard = document.createElement("section");
+ ordersCard.className = cardClass() + " lg:col-span-3";
+ const ordersTitle = document.createElement("h3");
+ ordersTitle.className = "serif text-xl font-medium tracking-tight mb-3";
+ ordersTitle.textContent = "";
+ const ordersEmpty = document.createElement("p");
+ ordersEmpty.className = "text-sm text-[rgb(var(--muted))]";
+ ordersEmpty.textContent = " .";
+ ordersCard.appendChild(ordersTitle);
+ ordersCard.appendChild(ordersEmpty);
+
+ layout.appendChild(profileCard);
+ layout.appendChild(addressesCard);
+ layout.appendChild(ordersCard);
+ root.appendChild(layout);
+ }
+
+ // ===== Catalog filters (visual-only UI) =====
+ const CATALOG_PAGE_KEY = "catalogPage";
+ const CATALOG_PER_PAGE = 6;
+ const CATALOG_ITEMS = [
+ { id:"silhouette", title:"Платье миди «Silhouette»", price:19900, img:"images/product-1.png" , desc:"Лаконичное платье миди с выверенной линией талии. Плотная, но пластичная ткань держит форму и мягко движется.", care:"Состав: 62% вискоза, 33% полиэстер, 5% эластан. Уход: ручная стирка 30°C или химчистка." },
+ { id:"contour", title:"Пальто «Contour»", price:39900, img:"images/product-2.png" , desc:"Лаконичное пальто прямого силуэта с мягкой линией плеча. Длина миди, аккуратная посадка, идеально поверх костюма и платья.", care:"Состав: 80% шерсть, 20% полиамид. Уход: химчистка, хранить на широких плечиках." },
+ { id:"soft", title:"Костюм «Soft Tailoring»", price:29900, img:"images/product-3.png" , desc:"Костюм с расслабленной посадкой и чёткой архитектурой линий. Жакет и брюки легко миксуются по отдельности.", care:"Состав: 55% шерсть, 41% полиэстер, 4% эластан. Уход: химчистка или деликатная стирка по ярлыку, глажка с паром." },
+ { id:"lustre", title:"Топ «Lustre»", price:9900, img:"images/product-4.png" , desc:"Топ с деликатным блеском и чистым вырезом. Хорош как первый слой под жакет или самостоятельно вечером.", care:"Состав: 100% шёлк (или шёлк/вискоза). Уход: ручная стирка 30°C или химчистка, гладить с изнанки." },
+ { id:"straight", title:"Брюки «Straight Line»", price:14900, img:"images/product-5.png" , desc:"Брюки прямого кроя со стрелкой: вытягивают силуэт и держат форму весь день. Посадка — средняя.", care:"Состав: 60% вискоза, 35% полиэстер, 5% эластан. Уход: деликатная стирка 30°C, сушить на вешалке." },
+ { id:"cleancut", title:"Юбка «Clean Cut»", price:16900, img:"images/product-6.png" , desc:"Юбка с чистым кроем и аккуратным разрезом для шага. Держит линию и легко сочетается с трикотажем и жакетом.", care:"Состав: 68% вискоза, 28% полиэстер, 4% эластан. Уход: деликатная стирка 30°C, глажка на низкой." },
+ { id:"silhouette-noir", title:"Платье «Silhouette Noir»", price:21900, img:"images/product-7.png" , desc:"Лаконичное платье миди с выверенной линией талии. Плотная, но пластичная ткань держит форму и мягко движется.", care:"Состав: 62% вискоза, 33% полиэстер, 5% эластан. Уход: ручная стирка 30°C или химчистка." },
+ { id:"contour-wool", title:"Пальто «Contour Wool»", price:45900, img:"images/product-8.png" , desc:"Лаконичное пальто прямого силуэта с мягкой линией плеча. Длина миди, аккуратная посадка, идеально поверх костюма и платья.", care:"Состав: 80% шерсть, 20% полиамид. Уход: химчистка, хранить на широких плечиках." },
+ { id:"soft-ivory", title:"Костюм «Soft Ivory»", price:31900, img:"images/product-9.png" , desc:"Костюм с расслабленной посадкой и чёткой архитектурой линий. Жакет и брюки легко миксуются по отдельности.", care:"Состав: 55% шерсть, 41% полиэстер, 4% эластан. Уход: химчистка или деликатная стирка по ярлыку, глажка с паром." },
+ { id:"lustre-silk", title:"Топ «Lustre Silk»", price:12900, img:"images/product-10.png" , desc:"Топ с деликатным блеском и чистым вырезом. Хорош как первый слой под жакет или самостоятельно вечером.", care:"Состав: 100% шёлк (или шёлк/вискоза). Уход: ручная стирка 30°C или химчистка, гладить с изнанки." },
+ { id:"straight-classic", title:"Брюки «Straight Classic»", price:15900, img:"images/product-11.png" , desc:"Брюки прямого кроя со стрелкой: вытягивают силуэт и держат форму весь день. Посадка — средняя.", care:"Состав: 60% вискоза, 35% полиэстер, 5% эластан. Уход: деликатная стирка 30°C, сушить на вешалке." },
+ { id:"cleancut-midi", title:"Юбка миди «Clean Cut»", price:17900, img:"images/product-12.png" , desc:"Юбка с чистым кроем и аккуратным разрезом для шага. Держит линию и легко сочетается с трикотажем и жакетом.", care:"Состав: 68% вискоза, 28% полиэстер, 4% эластан. Уход: деликатная стирка 30°C, глажка на низкой." },
+ ];
+ const CATALOG_FILTERS_KEY = "catalogFilters";
+ const CATALOG_FILTER_DEFAULTS = {
+ sizes: [],
+ colors: [],
+ fabrics: [],
+ priceMin: 0,
+ priceMax: 50000
+ };
+ const catalogFilterValues = {
+ sizes: ["XS","S","M","L"],
+ colors: ["Чёрный","Молочный","Песочный"],
+ fabrics: ["Шерсть","Шёлк","Хлопок"]
+ };
+ let catalogFilters = { ...CATALOG_FILTER_DEFAULTS };
+ let catalogFiltersBound = false;
+ let catalogCurrentPage = 1;
+ let catalogTotalPages = Math.max(1, Math.ceil(CATALOG_ITEMS.length / CATALOG_PER_PAGE));
+ let catalogPageChangedByUser = false;
+
+ function parseHashParams(hashValue = location.hash){
+ const raw = String(hashValue || "#home");
+ const [baseRaw, queryRaw] = raw.split("?");
+ const base = baseRaw || "#home";
+ const params = new URLSearchParams(queryRaw || "");
+ const pageRaw = Number(params.get("p"));
+ const page = Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : null;
+ return { base, page };
+ }
+ function getSavedCatalogPage(){
+ const stored = Number(localStorage.getItem(CATALOG_PAGE_KEY) || "1");
+ return Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 1;
+ }
+ function getCatalogTotalPages(){
+ return Math.max(1, Math.ceil(CATALOG_ITEMS.length / CATALOG_PER_PAGE));
+ }
+ function scrollCatalogToGrid(){
+ const grid = document.getElementById("catalogGrid");
+ if(!grid) return;
+ const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const top = grid.getBoundingClientRect().top + window.scrollY - 110;
+ window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+ }
+ function updateCatalogFoundLine(){
+ const found = document.getElementById("catalogFoundLine");
+ if (!found) return;
+ found.textContent = `Найдено: ${CATALOG_ITEMS.length} • Страница ${catalogCurrentPage} из ${catalogTotalPages}`;
+ }
+ function setCatalogPage(p){
+ const totalPages = getCatalogTotalPages();
+ const page = clamp(Number(p) || 1, 1, totalPages);
+ localStorage.setItem(CATALOG_PAGE_KEY, String(page));
+ const nextHash = `#catalog?p=${page}`;
+ if (location.hash !== nextHash){
+ location.hash = nextHash;
+ } else {
+ renderCatalog(page);
+ }
+ }
+ function renderCatalog(pageInput){
+ const grid = document.getElementById("catalogGrid");
+ const pager = document.getElementById("catalogPager");
+ if (!grid || !pager) return;
+
+ const totalPages = getCatalogTotalPages();
+ let page = Number(pageInput);
+ if (!Number.isFinite(page) || page < 1){
+ page = getSavedCatalogPage();
+ }
+ page = clamp(page, 1, totalPages);
+ catalogCurrentPage = page;
+ catalogTotalPages = totalPages;
+ localStorage.setItem(CATALOG_PAGE_KEY, String(page));
+
+ const start = (page - 1) * CATALOG_PER_PAGE;
+ const items = CATALOG_ITEMS.slice(start, start + CATALOG_PER_PAGE);
+ grid.innerHTML = items.map((item) => `
+ <a href="#product" class="group cardFX panelElev rounded-2xl border border-[rgb(var(--line))] glass overflow-hidden" data-product-id="${item.id}">
+ <img class="w-full object-cover aspect-[3/4]" src="${item.img}" alt="${item.title}">
+ <div class="p-4">
+ <div class="text-sm font-medium">${item.title}</div>
+ <div class="text-sm text-[rgb(var(--muted))]">${item.price.toLocaleString("ru-RU")} ₽</div>
+ </div>
+ </a>
+ `).join("");
+
+ const pageButtons = Array.from({ length: totalPages }, (_, i) => {
+ const n = i + 1;
+ const active = n === page;
+ return `
+ <button type="button"
+ class="pagerBtn rounded-xl border border-[rgb(var(--line))] px-3 py-2 text-sm glass hover:bg-black/[0.04] transition ${active ? "bg-black/[0.06] text-[rgb(var(--fg))]" : "text-[rgb(var(--muted))]"}"
+ data-page="${n}"
+ ${active ? 'aria-current="page"' : ""}>
+ ${n}
+ </button>
+ `;
+ }).join("");
+
+ pager.innerHTML = `
+ <div class="flex items-center gap-2">
+ <button type="button"
+ class="pagerBtn rounded-xl border border-[rgb(var(--line))] px-3 py-2 text-sm glass hover:bg-black/[0.04] transition text-[rgb(var(--muted))] disabled:opacity-45 disabled:cursor-not-allowed"
+ data-page-prev="true"
+ ${page <= 1 ? "disabled" : ""}>Назад</button>
+ ${pageButtons}
+ <button type="button"
+ class="pagerBtn rounded-xl border border-[rgb(var(--line))] px-3 py-2 text-sm glass hover:bg-black/[0.04] transition text-[rgb(var(--muted))] disabled:opacity-45 disabled:cursor-not-allowed"
+ data-page-next="true"
+ ${page >= totalPages ? "disabled" : ""}>Вперёд</button>
+ </div>
+ `;
+
+ updateCatalogFoundLine();
+ if (catalogPageChangedByUser){
+ scrollCatalogToGrid();
+ catalogPageChangedByUser = false;
+ }
+ }
+ function storeSelectedProductFromCatalogId(productId){
+ const item = CATALOG_ITEMS.find((x) => x.id === productId);
+ if (!item) return false;
+ localStorage.setItem("selectedProduct", JSON.stringify({
+ img: item.img,
+ title: item.title,
+ price: `${item.price.toLocaleString("ru-RU")} ₽`
+ }));
+ return true;
+ }
+
+ function normalizeFilterArray(type, value){
+ if (!Array.isArray(value)) return [];
+ const allowed = catalogFilterValues[type] || [];
+ return value.filter((v) => allowed.includes(v));
+ }
+ function formatRub(value){
+ return Number(value || 0).toLocaleString("ru-RU");
+ }
+ function hasActiveCatalogFilters(state){
+ const s = state || catalogFilters;
+ return Boolean(
+ s.sizes.length ||
+ s.colors.length ||
+ s.fabrics.length ||
+ s.priceMin > CATALOG_FILTER_DEFAULTS.priceMin ||
+ s.priceMax < CATALOG_FILTER_DEFAULTS.priceMax
+ );
+ }
+ function loadCatalogFilters(){
+ try {
+ const raw = JSON.parse(localStorage.getItem(CATALOG_FILTERS_KEY) || "null");
+ const next = raw && typeof raw === "object" ? raw : {};
+ let min = Number(next.priceMin);
+ let max = Number(next.priceMax);
+ if (!Number.isFinite(min)) min = CATALOG_FILTER_DEFAULTS.priceMin;
+ if (!Number.isFinite(max)) max = CATALOG_FILTER_DEFAULTS.priceMax;
+ min = Math.max(0, Math.min(50000, min));
+ max = Math.max(0, Math.min(50000, max));
+ if (min > max){
+ const tmp = min;
+ min = max;
+ max = tmp;
+ }
+ catalogFilters = {
+ sizes: normalizeFilterArray("sizes", next.sizes),
+ colors: normalizeFilterArray("colors", next.colors),
+ fabrics: normalizeFilterArray("fabrics", next.fabrics),
+ priceMin: min,
+ priceMax: max
+ };
+ } catch (_){
+ catalogFilters = { ...CATALOG_FILTER_DEFAULTS };
+ }
+ return { ...catalogFilters };
+ }
+ function saveCatalogFilters(state){
+ const s = state && typeof state === "object" ? state : catalogFilters;
+ localStorage.setItem(CATALOG_FILTERS_KEY, JSON.stringify({
+ sizes: normalizeFilterArray("sizes", s.sizes),
+ colors: normalizeFilterArray("colors", s.colors),
+ fabrics: normalizeFilterArray("fabrics", s.fabrics),
+ priceMin: Number.isFinite(Number(s.priceMin)) ? Number(s.priceMin) : 0,
+ priceMax: Number.isFinite(Number(s.priceMax)) ? Number(s.priceMax) : 50000
+ }));
+ }
+ function toggleFilter(type, value){
+ if (!["sizes","colors","fabrics"].includes(type)) return;
+ const list = catalogFilters[type].slice();
+ const i = list.indexOf(value);
+ if (i >= 0) list.splice(i, 1);
+ else list.push(value);
+ catalogFilters = { ...catalogFilters, [type]: list };
+ saveCatalogFilters(catalogFilters);
+ renderCatalogFilters();
+ }
+ function removeFilter(type, value){
+ if (type === "price"){
+ catalogFilters = { ...catalogFilters, priceMin: 0, priceMax: 50000 };
+ saveCatalogFilters(catalogFilters);
+ renderCatalogFilters();
+ return;
+ }
+ if (!["sizes","colors","fabrics"].includes(type)) return;
+ catalogFilters = {
+ ...catalogFilters,
+ [type]: catalogFilters[type].filter((x) => x !== value)
+ };
+ saveCatalogFilters(catalogFilters);
+ renderCatalogFilters();
+ }
+ function resetFilters(){
+ catalogFilters = { ...CATALOG_FILTER_DEFAULTS };
+ saveCatalogFilters(catalogFilters);
+ renderCatalogFilters();
+ }
+ function updateCatalogFilterBadge(){
+ const active = document.getElementById("catalogFilterActive");
+ updateCatalogFoundLine();
+ if (active){
+ active.classList.toggle("hidden", !hasActiveCatalogFilters(catalogFilters));
+ }
+ }
+ function makeSummaryChip(label, type, value){
+ const btn = document.createElement("button");
+ btn.type = "button";
+ btn.className = "filterChip is-active";
+ btn.setAttribute("data-summary-remove", "true");
+ btn.setAttribute("data-remove-type", type);
+ if (value) btn.setAttribute("data-remove-value", value);
+ const text = document.createElement("span");
+ text.textContent = label;
+ const x = document.createElement("span");
+ x.className = "chipX";
+ x.textContent = "x";
+ btn.appendChild(text);
+ btn.appendChild(x);
+ return btn;
+ }
+ function renderCatalogFilters(){
+ const catalogSection = document.querySelector('[data-page="catalog"]');
+ if (!catalogSection) return;
+
+ catalogSection.querySelectorAll("[data-filter-type]").forEach((chip) => {
+ const type = chip.getAttribute("data-filter-type");
+ const value = chip.getAttribute("data-filter-value");
+ const active = Boolean(type && value && catalogFilters[type]?.includes(value));
+ chip.classList.toggle("is-active", active);
+ chip.setAttribute("aria-pressed", active ? "true" : "false");
+ });
+
+ const minInput = document.getElementById("priceMin");
+ const maxInput = document.getElementById("priceMax");
+ if (minInput) minInput.value = String(catalogFilters.priceMin);
+ if (maxInput) maxInput.value = String(catalogFilters.priceMax);
+
+ const minVal = document.getElementById("priceMinVal");
+ const maxVal = document.getElementById("priceMaxVal");
+ const label = document.getElementById("priceLabel");
+ if (minVal) minVal.textContent = formatRub(catalogFilters.priceMin);
+ if (maxVal) maxVal.textContent = formatRub(catalogFilters.priceMax);
+ if (label) label.textContent = `${formatRub(catalogFilters.priceMin)}–${formatRub(catalogFilters.priceMax)} ₽`;
+
+ const summary = document.getElementById("filterSummary");
+ if (summary){
+ clearEl(summary);
+ catalogFilters.sizes.forEach((v) => summary.appendChild(makeSummaryChip(`Размер: ${v}`, "sizes", v)));
+ catalogFilters.colors.forEach((v) => summary.appendChild(makeSummaryChip(`Размер: ${v}`, "colors", v)));
+ catalogFilters.fabrics.forEach((v) => summary.appendChild(makeSummaryChip(`Размер: ${v}`, "fabrics", v)));
+ if (
+ catalogFilters.priceMin !== CATALOG_FILTER_DEFAULTS.priceMin ||
+ catalogFilters.priceMax !== CATALOG_FILTER_DEFAULTS.priceMax
+ ){
+ summary.appendChild(makeSummaryChip(`Цена: ${formatRub(catalogFilters.priceMin)}–${formatRub(catalogFilters.priceMax)} ₽`, "price", ""));
+ }
+ if (!summary.children.length){
+ const empty = document.createElement("span");
+ empty.className = "text-xs text-[rgb(var(--muted))]";
+ empty.textContent = "Пока ничего не выбрано";
+ summary.appendChild(empty);
+ }
+ }
+
+ updateCatalogFilterBadge();
+ }
+ function bindCatalogFilterHandlers(){
+ if (catalogFiltersBound) return;
+ const catalogSection = document.querySelector('[data-page="catalog"]');
+ if (!catalogSection) return;
+ catalogFiltersBound = true;
+
+ catalogSection.addEventListener("click", (e) => {
+ const chip = e.target.closest("[data-filter-type]");
+ if (chip){
+ const type = chip.getAttribute("data-filter-type");
+ const value = chip.getAttribute("data-filter-value");
+ if (type && value) toggleFilter(type, value);
+ return;
+ }
+ const removeBtn = e.target.closest("[data-summary-remove='true']");
+ if (removeBtn){
+ const type = removeBtn.getAttribute("data-remove-type");
+ const value = removeBtn.getAttribute("data-remove-value") || "";
+ if (type) removeFilter(type, value);
+ return;
+ }
+ });
+
+ const resetBtn = document.getElementById("filterReset");
+ resetBtn?.addEventListener("click", resetFilters);
+
+ const minInput = document.getElementById("priceMin");
+ const maxInput = document.getElementById("priceMax");
+ const onPriceInput = () => {
+ const nextMinRaw = Number(minInput?.value || 0);
+ const nextMaxRaw = Number(maxInput?.value || 50000);
+ let nextMin = Math.max(0, Math.min(50000, nextMinRaw));
+ let nextMax = Math.max(0, Math.min(50000, nextMaxRaw));
+ if (nextMin > nextMax){
+ if (document.activeElement === minInput) nextMax = nextMin;
+ else nextMin = nextMax;
+ if (minInput) minInput.value = String(nextMin);
+ if (maxInput) maxInput.value = String(nextMax);
+ }
+ catalogFilters = { ...catalogFilters, priceMin: nextMin, priceMax: nextMax };
+ saveCatalogFilters(catalogFilters);
+ renderCatalogFilters();
+ };
+ minInput?.addEventListener("input", onPriceInput);
+ maxInput?.addEventListener("input", onPriceInput);
+ }
+ function initCatalogFilters(){
+ loadCatalogFilters();
+ bindCatalogFilterHandlers();
+ renderCatalogFilters();
+ }
+
+ // ===== Router =====
+ function runPageHooks(hash, pageParam){
+ if (hash === "#product"){
+ applySelectedProduct();
+ animateProductFlightIfPossible();
+ }
+ if (hash === "#post") applySelectedPost();
+ if (hash === "#account") renderAccount();
+ if (hash === "#catalog"){
+ renderCatalog(pageParam);
+ initCatalogFilters();
+ }
+ if (hash === "#cart") renderCart();
+ if (hash === "#favorites") renderFavorites();
+ }
+ function markPages(){
+ document.querySelectorAll("[data-page]").forEach((s) => s.classList.add("page"));
+ }
+ function stopPendingLeave(){
+ if (leaveTimer){
+ clearTimeout(leaveTimer);
+ leaveTimer = null;
+ }
+ }
+ function go(hash){
+ if (!hash) hash = "#home";
+ const parsed = parseHashParams(hash);
+ let routeHash = parsed.base;
+ if (!known.has(routeHash)) routeHash = "#404";
+
+ const token = ++pageTransitionToken;
+ cancelProductFlight();
+ const page = routeHash.replace("#", "");
+ const pages = Array.from(document.querySelectorAll("[data-page]"));
+ const next = document.querySelector(`[data-page="${page}"]`) || document.querySelector('[data-page="404"]');
+ const current = pages.find((s) => !s.classList.contains("hidden") && s !== next) || null;
+
+ markPages();
+ stopPendingLeave();
+
+ pages.forEach((s) => {
+ if (s !== current && s !== next){
+ s.classList.add("hidden");
+ s.classList.remove("page--active", "page--enter", "page--leave");
+ }
+ });
+
+ window.scrollTo({ top: 0, behavior: "instant" });
+ mnav?.classList.add("hidden");
+ if (routeHash === "#favorites") renderFavorites();
+
+ if (prefersReducedMotion.matches){
+ if (current){
+ current.classList.add("hidden");
+ current.classList.remove("page--active", "page--enter", "page--leave");
+ }
+ next.classList.remove("hidden");
+ next.classList.remove("page--enter", "page--leave");
+ next.classList.add("page--active");
+ runPageHooks(routeHash, parsed.page);
+ return;
+ }
+
+ if (current){
+ current.classList.remove("page--enter");
+ current.classList.add("page--leave");
+ current.classList.remove("page--active");
+
+ leaveTimer = setTimeout(() => {
+ if (token !== pageTransitionToken) return;
+ current.classList.add("hidden");
+ current.classList.remove("page--leave");
+ leaveTimer = null;
+ }, PAGE_TRANSITION_MS + 40);
+ }
+
+ next.classList.remove("hidden");
+ next.classList.remove("page--leave");
+ next.classList.add("page--enter");
+ next.classList.remove("page--active");
+
+ requestAnimationFrame(() => {
+ if (token !== pageTransitionToken) return;
+ requestAnimationFrame(() => {
+ if (token !== pageTransitionToken) return;
+ next.classList.add("page--active");
+ next.classList.remove("page--enter");
+ runPageHooks(routeHash, parsed.page);
+ });
+ });
+ }
+
+ window.addEventListener("hashchange", () => go(location.hash));
+ window.addEventListener("DOMContentLoaded", () => {
+ markPages();
+ initCatalogFilters();
+ updateCartCount();
+ updateFavCount();
+ bindMiniCartHandlers();
+ go(location.hash);
+ });
+
+ // click handlers for saving selections
+ document.addEventListener("click", (e) => {
+ const sizeBtn = e.target.closest("[data-size-btn]");
+ if (sizeBtn){
+ const nextSize = sizeBtn.getAttribute("data-size-btn") || "";
+ setCurrentSize(nextSize === currentSize ? "" : nextSize);
+ showProductNotice("");
+ return;
+ }
+
+ const thumbBtn = e.target.closest("[data-gallery-thumb]");
+ if (thumbBtn){
+ const idx = Number(thumbBtn.getAttribute("data-gallery-index") || "0");
+ setGalleryIndex(idx);
+ return;
+ }
+
+ if (e.target.closest("#lightboxOverlay") || e.target.closest("#lightboxClose")){
+ closeLightbox();
+ return;
+ }
+ if (e.target.closest("#lightboxPrev")){
+ if (!productGallery.length) return;
+ galleryIndex = (galleryIndex - 1 + productGallery.length) % productGallery.length;
+ updateLightbox();
+ updateThumbActive();
+ return;
+ }
+ if (e.target.closest("#lightboxNext")){
+ if (!productGallery.length) return;
+ galleryIndex = (galleryIndex + 1) % productGallery.length;
+ updateLightbox();
+ updateThumbActive();
+ return;
+ }
+
+ const prevBtn = e.target.closest("button[data-page-prev]");
+ if (prevBtn){
+ catalogPageChangedByUser = true;
+ setCatalogPage(catalogCurrentPage - 1);
+ return;
+ }
+ const nextBtn = e.target.closest("button[data-page-next]");
+ if (nextBtn){
+ catalogPageChangedByUser = true;
+ setCatalogPage(catalogCurrentPage + 1);
+ return;
+ }
+ const pageBtn = e.target.closest("button[data-page]");
+ if (pageBtn){
+ const nextPage = Number(pageBtn.getAttribute("data-page") || "1");
+ catalogPageChangedByUser = true;
+ setCatalogPage(nextPage);
+ return;
+ }
+
+ const prod = e.target.closest('a[href="#product"]');
+ if (prod && prod.getAttribute("data-fav-open") !== "1"){
+ captureProductFlightSource(prod);
+ const productId = prod.getAttribute("data-product-id");
+ if (!productId || !storeSelectedProductFromCatalogId(productId)){
+ storeSelectedProductFromCard(prod);
+ }
+ }
+
+ const post = e.target.closest('a[data-post-link="true"]');
+ if (post) storeSelectedPostFromLink(post);
+ });
+ document.getElementById("productMainImg")?.addEventListener("click", () => {
+ openLightbox(galleryIndex);
+ });
+ document.getElementById("addToCartBtn")?.addEventListener("click", addCurrentProductToCart);
+ document.getElementById("favToggleBtn")?.addEventListener("click", () => {
+ toggleFavorite();
+ });
+ </script>
+</body>
+</html>
